@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Kache — Built by Hakim</title>
   <meta name="theme-color" content="#0084FF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kache" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230084FF'/%3E%3Cpath d='M50 22c-16.6 0-30 12.1-30 27 0 8.5 4.4 16.1 11.3 21.1V78l9.6-5.3c2.9.8 6 1.3 9.1 1.3 16.6 0 30-12.1 30-27S66.6 22 50 22z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Kache%22%2C%22short_name%22%3A%22Kache%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%230084FF%22%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Kache%22%2C%22short_name%22%3A%22Kache%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230084FF%22%7D" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,11 +30,19 @@
   <style>
     * { box-sizing: border-box; }
     html, body {
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       margin: 0;
       padding: 0;
       font-family: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
       overflow: hidden;
+    }
+    .app-dvh {
+      height: var(--app-h, 100dvh);
+      max-height: var(--app-h, 100dvh);
+    }
+    .safe-bottom {
+      padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
     }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -63,6 +71,23 @@
   </style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- MOBILE PWA INSTALL BANNER -->
+  <div id="installBanner" class="hidden fixed top-0 left-0 right-0 z-[70] bg-[#0084FF] text-white px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-lg">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.905 1.454 5.495 3.727 7.19V22l3.404-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.276S17.523 2 12 2z"/></svg>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-bold leading-tight truncate">Install Kache App</p>
+        <p id="installBannerSub" class="text-[10px] text-white/85 truncate">Fast fullscreen app experience</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnInstallApp" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#0084FF] text-[11px] font-bold shadow-sm hover:bg-blue-50 transition">Install</button>
+      <button id="btnDismissInstall" type="button" aria-label="Close" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center text-white/90 text-base leading-none">×</button>
+    </div>
+  </div>
 
   <!-- ==================== AUTH SCREEN ==================== -->
   <div id="authScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 overflow-y-auto">
@@ -125,7 +150,7 @@
   </div>
 
   <!-- ==================== MAIN MESSENGER APP ==================== -->
-  <div id="app" class="hidden flex h-screen w-full overflow-hidden bg-white dark:bg-slate-900">
+  <div id="app" class="hidden flex app-dvh w-full overflow-hidden bg-white dark:bg-slate-900">
 
     <!-- LEFT SIDEBAR -->
     <aside id="sidebar" class="w-full md:w-[320px] lg:w-[348px] shrink-0 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 h-full z-20">
@@ -196,7 +221,7 @@
     </aside>
 
     <!-- MAIN CHAT PANE -->
-    <main id="chatPane" class="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-slate-900 relative mobile-hidden">
+    <main id="chatPane" class="flex-1 flex flex-col h-full min-h-0 min-w-0 bg-white dark:bg-slate-900 relative mobile-hidden">
       <header class="h-16 shrink-0 px-3 sm:px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-10">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btnBackMobile" class="md:hidden w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0">
@@ -227,7 +252,7 @@
       </div>
 
       <!-- Messages -->
-      <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 bg-white dark:bg-slate-900"></div>
+      <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 bg-white dark:bg-slate-900"></div>
 
       <!-- Reply Preview -->
       <div id="replyBar" class="hidden px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
@@ -278,7 +303,7 @@
       </div>
 
       <!-- Composer -->
-      <footer id="composerBar" class="shrink-0 px-3 sm:px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5 sm:gap-2">
+      <footer id="composerBar" class="shrink-0 px-3 sm:px-4 py-2.5 safe-bottom border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5 sm:gap-2">
         <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
         <button id="btnAttachImage" title="Send photo" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -514,7 +539,7 @@
       document.addEventListener('touchstart', unlockAudio, { passive: true, once: false });
       document.addEventListener('click', unlockAudio, { passive: true, once: false });
 
-      // Lightweight Service Worker for Android Chrome notifications
+      // Lightweight inline Service Worker for Android Chrome notifications
       async function ensureNotifSW() {
         if (!('serviceWorker' in navigator)) return null;
         if (swReg) return swReg;
@@ -2395,6 +2420,66 @@
           await loadLiveWorkspace();
           showToast(`Group "${name}" created!`);
         } catch (err) { showToast('Error creating group: ' + (err.message || '')); }
+      });
+
+      // Bulletproof mobile height sync (never cuts off composer bar under Chrome address bar!)
+      function syncAppHeight() {
+        const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        document.documentElement.style.setProperty('--app-h', `${Math.round(h)}px`);
+      }
+      syncAppHeight();
+      window.addEventListener('resize', syncAppHeight);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppHeight);
+
+      // Mobile PWA Install Banner
+      let deferredInstallPrompt = null;
+      const installBanner = document.getElementById('installBanner');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      let installDismissed = false;
+      try { installDismissed = sessionStorage.getItem('kache_install_dismissed') === '1'; } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone && !installDismissed) installBanner.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBanner.classList.add('hidden');
+        showToast('Kache app installed!');
+      });
+
+      // Show banner on mobile even before native prompt fires (e.g. iOS / Chrome first load)
+      if (isMobile && !isStandalone && !installDismissed) {
+        setTimeout(() => {
+          if (!deferredInstallPrompt && !installDismissed) {
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            document.getElementById('installBannerSub').textContent = isIOS
+              ? 'Tap Share → Add to Home Screen'
+              : 'Tap Install or Chrome ⋮ → Install app';
+            installBanner.classList.remove('hidden');
+          }
+        }, 1200);
+      }
+
+      document.getElementById('btnInstallApp').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') installBanner.classList.add('hidden');
+          deferredInstallPrompt = null;
+        } else {
+          const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+          showToast(isIOS ? 'Safari Share → Add to Home Screen' : 'Chrome menu (⋮) → Install app / Add to Home screen');
+        }
+      });
+
+      document.getElementById('btnDismissInstall').addEventListener('click', () => {
+        installDismissed = true;
+        try { sessionStorage.setItem('kache_install_dismissed', '1'); } catch (e) {}
+        installBanner.classList.add('hidden');
       });
 
       // Boot
