@@ -470,7 +470,9 @@
       let sharedAudioCtx = null;
       let swReg = null;
       let globalChannel = null;
+      let broadcastChannel = null;
       let presenceChannel = null;
+      let syncInterval = null;
       let onlineUserIds = new Set();
       let myHidden = false;
       let unreadMap = {}; // roomId -> unread count
@@ -944,6 +946,7 @@
         if (ids.length === 0) return;
         const now = new Date().toISOString();
         room.messages.forEach(m => { if (ids.includes(m.id)) m.delivered_at = now; });
+        sendLiveEvent('ticks', { room_id: room.id, ids, delivered_at: now });
         try {
           await supa.from('chat_messages').update({ delivered_at: now }).in('id', ids);
         } catch (e) {}
@@ -961,6 +964,7 @@
             m.seen_at = now;
           }
         });
+        sendLiveEvent('ticks', { room_id: room.id, ids, delivered_at: now, seen_at: now });
         try {
           await supa.from('chat_messages').update({ delivered_at: now, seen_at: now }).in('id', ids);
         } catch (e) {}
@@ -1141,6 +1145,7 @@
         openActionMsgId = null;
         renderMessages(room);
         if (!isDemo && supa) {
+          sendLiveEvent('upd_msg', { msg: { id: msg.id, room_id: room.id, reactions: next } });
           supa.from('chat_messages').update({ reactions: next }).eq('id', msg.id).then(({ error }) => {
             if (error) showToast('React save failed: run SQL update policy');
           });
@@ -1187,6 +1192,7 @@
               return;
             }
           }
+          sendLiveEvent('del_msg', { room_id: room.id, msg_id: msgId });
           room.messages = room.messages.filter(x => x.id !== msgId);
           openActionMsgId = null;
           renderApp();
@@ -1274,6 +1280,7 @@
                 return;
               }
             }
+            sendLiveEvent('del_room', { room_id: room.id });
             rooms = rooms.filter(r => r.id !== room.id);
             delete unreadMap[room.id];
             activeRoomId = dedupeRooms(rooms)[0]?.id || null;
@@ -1335,6 +1342,134 @@
         }
       });
 
+      // ===== INSTANT REAL-TIME BROADCAST BUS (never waits for refresh!) =====
+      function sendLiveEvent(event, payload) {
+        if (isDemo || !broadcastChannel) return;
+        try {
+          broadcastChannel.send({ type: 'broadcast', event, payload });
+        } catch (e) {}
+      }
+
+      async function handleIncomingMessage(msg) {
+        if (!msg || !msg.id) return;
+        const target = rooms.find(r => r.id === msg.room_id);
+        if (!target) {
+          await loadLiveWorkspace();
+          return;
+        }
+        if (target.messages.some(m => m.id === msg.id)) return;
+        target.messages.push(msg);
+
+        const fromOther = msg.sender_id !== currentUser?.id;
+        if (fromOther) {
+          playNotifSound();
+          const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : msg.text);
+          showBrowserNotif(msg.sender_name || 'Kache', preview, msg.room_id);
+          if (msg.room_id !== activeRoomId || document.visibilityState !== 'visible') {
+            unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
+            markRoomMessagesDelivered(target);
+          } else {
+            markRoomMessagesSeen(target);
+          }
+        }
+        renderApp();
+      }
+
+      function handleDeletedMessage(deletedId, roomId) {
+        if (!deletedId) return;
+        let changed = false;
+        rooms.forEach(r => {
+          if (roomId && r.id !== roomId) return;
+          const before = (r.messages || []).length;
+          r.messages = (r.messages || []).filter(m => m.id !== deletedId);
+          if (r.messages.length !== before) changed = true;
+        });
+        if (changed) renderApp();
+      }
+
+      function handleUpdatedMessage(updated) {
+        if (!updated || !updated.id) return;
+        const target = rooms.find(r => r.id === updated.room_id);
+        if (!target) return;
+        const idx = target.messages.findIndex(m => m.id === updated.id);
+        if (idx >= 0) {
+          target.messages[idx] = { ...target.messages[idx], ...updated };
+          if (activeRoomId === target.id) renderMessages(target);
+        }
+      }
+
+      function handleDeletedRoom(delRoomId) {
+        if (!delRoomId) return;
+        const had = rooms.some(r => r.id === delRoomId);
+        if (!had) return;
+        rooms = rooms.filter(r => r.id !== delRoomId);
+        delete unreadMap[delRoomId];
+        if (activeRoomId === delRoomId) {
+          activeRoomId = dedupeRooms(rooms)[0]?.id || null;
+        }
+        renderApp();
+      }
+
+      async function startBroadcastBus() {
+        if (isDemo || !supa || !currentUser) return;
+        try {
+          if (broadcastChannel) { await broadcastChannel.unsubscribe(); broadcastChannel = null; }
+          broadcastChannel = supa
+            .channel('kache_live_bus', { config: { broadcast: { self: false } } })
+            .on('broadcast', { event: 'new_msg' }, ({ payload }) => handleIncomingMessage(payload?.msg))
+            .on('broadcast', { event: 'del_msg' }, ({ payload }) => handleDeletedMessage(payload?.msg_id, payload?.room_id))
+            .on('broadcast', { event: 'upd_msg' }, ({ payload }) => handleUpdatedMessage(payload?.msg))
+            .on('broadcast', { event: 'del_room' }, ({ payload }) => handleDeletedRoom(payload?.room_id))
+            .on('broadcast', { event: 'ticks' }, ({ payload }) => {
+              if (!payload || !payload.room_id || !Array.isArray(payload.ids)) return;
+              const target = rooms.find(r => r.id === payload.room_id);
+              if (!target) return;
+              let changed = false;
+              target.messages.forEach(m => {
+                if (payload.ids.includes(m.id)) {
+                  if (payload.delivered_at && !m.delivered_at) { m.delivered_at = payload.delivered_at; changed = true; }
+                  if (payload.seen_at && !m.seen_at) { m.seen_at = payload.seen_at; changed = true; }
+                }
+              });
+              if (changed && activeRoomId === target.id) renderMessages(target);
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
+      // Lightweight silent background sync (safety net for flaky mobile networks)
+      async function syncActiveRoomSilent() {
+        if (isDemo || !supa || !currentUser || document.visibilityState !== 'visible') return;
+        const room = getActiveRoom();
+        if (!room) return;
+        try {
+          const { data: latest, error } = await supa
+            .from('chat_messages')
+            .select('*')
+            .eq('room_id', room.id)
+            .order('created_at', { ascending: true });
+          if (error || !latest) return;
+
+          const prevJson = JSON.stringify((room.messages || []).map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
+          const nextJson = JSON.stringify(latest.map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
+          if (prevJson !== nextJson) {
+            const prevIds = new Set((room.messages || []).map(m => m.id));
+            const newFromOther = latest.filter(m => !prevIds.has(m.id) && m.sender_id !== currentUser.id);
+            room.messages = latest;
+            if (newFromOther.length > 0) {
+              playNotifSound();
+              markRoomMessagesSeen(room);
+            }
+            renderApp();
+          }
+        } catch (e) {}
+      }
+
+      function startSyncLoop() {
+        if (syncInterval) clearInterval(syncInterval);
+        syncInterval = setInterval(syncActiveRoomSilent, 4000);
+      }
+
       // ===== GLOBAL REAL-TIME MESSAGES & NOTIFICATIONS =====
       async function startGlobalMessagesChannel() {
         if (isDemo || !supa || !currentUser) return;
@@ -1343,57 +1478,16 @@
           globalChannel = supa
             .channel('kache_global_msgs')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async payload => {
-              const msg = payload.new;
-              const target = rooms.find(r => r.id === msg.room_id);
-              if (!target) {
-                // Might be a newly created room — refresh workspace!
-                await loadLiveWorkspace();
-                return;
-              }
-              if (target.messages.some(m => m.id === msg.id)) return;
-              target.messages.push(msg);
-
-              const fromOther = msg.sender_id !== currentUser.id;
-              if (fromOther) {
-                playNotifSound();
-                const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : msg.text);
-                showBrowserNotif(msg.sender_name || 'Kache', preview, msg.room_id);
-                if (msg.room_id !== activeRoomId || document.visibilityState !== 'visible') {
-                  unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
-                  markRoomMessagesDelivered(target);
-                } else {
-                  markRoomMessagesSeen(target);
-                }
-              }
-              renderApp();
+              await handleIncomingMessage(payload.new);
             })
             .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, payload => {
-              const updated = payload.new;
-              const target = rooms.find(r => r.id === updated.room_id);
-              if (!target) return;
-              const idx = target.messages.findIndex(m => m.id === updated.id);
-              if (idx >= 0) {
-                target.messages[idx] = { ...target.messages[idx], ...updated };
-                if (activeRoomId === target.id) renderMessages(target);
-              }
+              handleUpdatedMessage(payload.new);
             })
             .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, payload => {
-              const deletedId = payload.old?.id;
-              if (!deletedId) return;
-              rooms.forEach(r => {
-                r.messages = (r.messages || []).filter(m => m.id !== deletedId);
-              });
-              renderApp();
+              handleDeletedMessage(payload.old?.id, payload.old?.room_id);
             })
             .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'rooms' }, payload => {
-              const delRoomId = payload.old?.id;
-              if (!delRoomId) return;
-              rooms = rooms.filter(r => r.id !== delRoomId);
-              delete unreadMap[delRoomId];
-              if (activeRoomId === delRoomId) {
-                activeRoomId = dedupeRooms(rooms)[0]?.id || null;
-              }
-              renderApp();
+              handleDeletedRoom(payload.old?.id);
             })
             .subscribe();
         } catch (e) {}
@@ -1419,7 +1513,7 @@
           const roomIds = (memRows || []).map(x => x.room_id);
 
           if (roomIds.length === 0) {
-            rooms = []; activeRoomId = null; renderApp(); startPresence(); startGlobalMessagesChannel(); return;
+            rooms = []; activeRoomId = null; renderApp(); startPresence(); startGlobalMessagesChannel(); startBroadcastBus(); startSyncLoop(); return;
           }
 
           const { data: rData, error: rErr } = await supa.from('rooms').select('*').in('id', roomIds).order('created_at', { ascending: false });
@@ -1441,6 +1535,8 @@
           renderApp();
           startPresence();
           startGlobalMessagesChannel();
+          startBroadcastBus();
+          startSyncLoop();
           rooms.forEach(r => markRoomMessagesDelivered(r));
           if (activeRoomId) {
             cleanupExpiredMedia(getActiveRoom());
@@ -1544,9 +1640,12 @@
           text: trimmed, media_type, media_url: finalUrl, audio_duration,
         }]).select().single();
         if (error) { showToast('Send error: ' + error.message); return; }
-        if (inserted && !room.messages.some(m => m.id === inserted.id)) {
-          room.messages.push(inserted);
-          renderApp();
+        if (inserted) {
+          sendLiveEvent('new_msg', { msg: inserted });
+          if (!room.messages.some(m => m.id === inserted.id)) {
+            room.messages.push(inserted);
+            renderApp();
+          }
         }
       }
 
@@ -1674,7 +1773,9 @@
 
       document.getElementById('btnEnterDemo').addEventListener('click', startDemo);
       document.getElementById('btnLogout').addEventListener('click', async () => {
+        if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
         if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
+        if (broadcastChannel) { await broadcastChannel.unsubscribe(); broadcastChannel = null; }
         if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
         if (!isDemo && supa) await supa.auth.signOut();
         currentUser = null; rooms = []; profiles = []; activeRoomId = null; isDemo = false; unreadMap = {};
@@ -1805,6 +1906,7 @@
             showToast('Edit failed: run update SQL policy');
             return;
           }
+          sendLiveEvent('upd_msg', { msg: { id: msg.id, room_id: room.id, text: newText } });
         }
         editTargetMsgId = null;
         showToast('Message edited');
