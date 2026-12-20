@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kache" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230084FF'/%3E%3Cpath d='M50 22c-16.6 0-30 12.1-30 27 0 8.5 4.4 16.1 11.3 21.1V78l9.6-5.3c2.9.8 6 1.3 9.1 1.3 16.6 0 30-12.1 30-27S66.6 22 50 22z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Kache%22%2C%22short_name%22%3A%22Kache%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230084FF%22%7D" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -474,6 +474,7 @@
     (function () {
       const SUPABASE_URL = 'https://zxicnkocwvtvzeloolig.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_emq4mFWf4ehLEhBqkWv5og_aAKVbk_t';
+      const VAPID_PUBLIC_KEY = 'BEMgLR1QUhuJAMqkONVXte0W1TqVsV8fsbzWStRJP6uIgiBJP7t5DSbScY7JM5-U3EmZxGQyq1Th6DNle0gEJqk';
       const STORAGE_THEME_KEY = 'kache_theme_v3';
       const MEDIA_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -539,26 +540,69 @@
       document.addEventListener('touchstart', unlockAudio, { passive: true, once: false });
       document.addEventListener('click', unlockAudio, { passive: true, once: false });
 
-      // Lightweight inline Service Worker for Android Chrome notifications
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+        return outputArray;
+      }
+
+      // Real Service Worker for Android Chrome background Web Push & Install App
       async function ensureNotifSW() {
         if (!('serviceWorker' in navigator)) return null;
         if (swReg) return swReg;
         try {
-          const swCode = `
-            self.addEventListener('notificationclick', function(e) {
-              e.notification.close();
-              e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-                if (list.length > 0) return list[0].focus();
-                return clients.openWindow('/');
-              }));
-            });
-          `;
-          const blob = new Blob([swCode], { type: 'text/javascript' });
-          const url = URL.createObjectURL(blob);
-          swReg = await navigator.serviceWorker.register(url);
+          swReg = await navigator.serviceWorker.register('./sw.js', { scope: '/' });
           return swReg;
         } catch (e) {
           return null;
+        }
+      }
+
+      async function subscribeToWebPush(showFeedback = false) {
+        if (isDemo || !supa || !currentUser) return false;
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          if (showFeedback) showToast('Background push not supported on this browser');
+          return false;
+        }
+        try {
+          const perm = Notification.permission === 'granted'
+            ? 'granted'
+            : await Notification.requestPermission();
+          if (perm !== 'granted') {
+            if (showFeedback) showToast('Notification permission blocked');
+            return false;
+          }
+          await ensureNotifSW();
+          const reg = await navigator.serviceWorker.ready;
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+            });
+          }
+          const subJson = sub.toJSON();
+          const endpoint = subJson.endpoint;
+          const p256dh = subJson.keys?.p256dh || '';
+          const auth = subJson.keys?.auth || '';
+          if (!endpoint || !p256dh || !auth) return false;
+
+          const { error } = await supa.from('push_subscriptions').upsert(
+            [{ user_id: currentUser.id, endpoint, p256dh, auth }],
+            { onConflict: 'endpoint' }
+          );
+          if (error) {
+            if (showFeedback) showToast('Push DB error: run push_subscriptions SQL first');
+            return false;
+          }
+          if (showFeedback) showToast('Background Push Notifications ON!');
+          return true;
+        } catch (err) {
+          if (showFeedback) showToast('Push error: ' + (err?.message || 'Try again'));
+          return false;
         }
       }
 
@@ -1653,6 +1697,9 @@
           startGlobalMessagesChannel();
           startBroadcastBus();
           startSyncLoop();
+          if (('Notification' in window) && Notification.permission === 'granted') {
+            subscribeToWebPush(false);
+          }
           rooms.forEach(r => markRoomMessagesDelivered(r));
           if (activeRoomId) {
             cleanupExpiredMedia(getActiveRoom());
@@ -2077,11 +2124,9 @@
       document.getElementById('btnNotifToggle').addEventListener('click', async () => {
         unlockAudio();
         playNotifSound();
-        await ensureNotifSW();
-        if ('Notification' in window) {
-          Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifications enabled!' : 'In-app & sound alerts enabled!'));
-        } else {
-          showToast('In-app & sound alerts enabled!');
+        const ok = await subscribeToWebPush(true);
+        if (!ok && ('Notification' in window) && Notification.permission !== 'granted') {
+          showToast('Allow notifications in browser settings!');
         }
       });
 
@@ -2481,6 +2526,10 @@
         try { sessionStorage.setItem('kache_install_dismissed', '1'); } catch (e) {}
         installBanner.classList.add('hidden');
       });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => { ensureNotifSW(); });
+      }
 
       // Boot
       applyTheme();
