@@ -782,7 +782,7 @@
         for (const r of rawRooms) {
           if (r.is_group) { result.push(r); continue; }
           const other = (r.members || []).find(m => m.id !== currentUser?.id);
-          if (!other) { result.push(r); continue; }
+          if (!other) { continue; } // Hide orphaned 1-to-1 rooms where the other user deleted their account
           const prev = dmByFriend.get(other.id);
           if (!prev) {
             dmByFriend.set(other.id, r);
@@ -859,7 +859,14 @@
         // Show exact mobile-number match card when searching by number (even if NOT connected yet!)
         let phoneMatchesHtml = '';
         if (qDigits.length >= 8) {
-          const exactPeople = profiles.filter(p => p.id !== currentUser?.id && phonesMatch(p.phone, qDigits));
+          const seenPhones = new Set();
+          const exactPeople = profiles.filter(p => {
+            if (p.id === currentUser?.id || !phonesMatch(p.phone, qDigits)) return false;
+            const np = normalizePhone(p.phone);
+            if (seenPhones.has(np)) return false;
+            seenPhones.add(np);
+            return true;
+          });
           if (exactPeople.length > 0) {
             phoneMatchesHtml = `
               <div class="px-2 pt-1 pb-2 mb-1 border-b border-slate-100 dark:border-slate-800">
@@ -1129,7 +1136,7 @@
           openActionMsgId = null;
           renderMessages(room);
           if (!isDemo && supa) {
-            await supa.from('chat_messages').update({ reactions: next }).eq('id', msg.id).catch(() => {});
+            try { await supa.from('chat_messages').update({ reactions: next }).eq('id', msg.id); } catch (e) {}
           }
         }));
 
@@ -1229,7 +1236,7 @@
           if (!isDemo && supa) {
             if (msg.media_url) {
               const p = extractStoragePath(msg.media_url);
-              if (p) await supa.storage.from('chat-media').remove([p]).catch(() => {});
+              if (p) { try { await supa.storage.from('chat-media').remove([p]); } catch (e) {} }
             }
             const { data: delRows, error } = await supa.from('chat_messages').delete().eq('id', msgId).select();
             if (error || !delRows || delRows.length === 0) {
@@ -1304,7 +1311,7 @@
               try {
                 // 1) Delete any stored media files for this room
                 const paths = (room.messages || []).map(m => extractStoragePath(m.media_url)).filter(Boolean);
-                if (paths.length > 0) await supa.storage.from('chat-media').remove(paths).catch(() => {});
+                if (paths.length > 0) { try { await supa.storage.from('chat-media').remove(paths); } catch (e) {} }
 
                 // 2) Delete all messages inside this room
                 const { error: msgErr } = await supa.from('chat_messages').delete().eq('room_id', room.id);
@@ -1829,15 +1836,20 @@
         try {
           const { data, error } = await supa.auth.signUp({ email, password, options: { data: { display_name: name, phone } } });
           if (error) throw error;
-          if (data.session) {
-            isDemo = false;
-            currentUser = { id: data.user.id, email: data.user.email, display_name: name, phone };
-            // Save normalized phone into profiles (ignores error if column not added yet)
-            await supa.from('profiles').update({ phone, display_name: name }).eq('id', data.user.id).catch(() => {});
-            authScreen.classList.add('hidden'); appEl.classList.remove('hidden');
-            await loadLiveWorkspace();
-            showToast('Welcome to Kache!');
-          } else showAuthSuccess('Account created! Please check email or turn off Confirm email in Supabase.');
+          if (data.session && data.user) {
+            try {
+              await supa.from('profiles').update({ phone, display_name: name }).eq('id', data.user.id);
+            } catch (e) {}
+            try {
+              await supa.auth.signOut();
+            } catch (e) {}
+          }
+          // Switch to Log In tab and show clear Bengali success message
+          document.getElementById('loginEmail').value = email;
+          document.getElementById('loginPassword').value = '';
+          signupForm.reset();
+          authTabLogin.click();
+          showAuthSuccess('আপনার অ্যাকাউন্ট তৈরি হয়ে গেছে! এবার লগইন করুন।');
         } catch (err) { showAuthError(err.message || 'Sign up failed'); }
         finally { btn.disabled = false; btn.textContent = 'Create Account'; }
       });
@@ -1915,7 +1927,7 @@
       document.getElementById('btnRemoveAvatar').addEventListener('click', async () => {
         if (!currentUser) return;
         if (!isDemo && supa) {
-          await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]).catch(() => {});
+          try { await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]); } catch (e) {}
           const { error } = await supa.from('profiles').update({ avatar_url: null }).eq('id', currentUser.id);
           if (error) { showToast('Remove error: ' + error.message); return; }
         }
@@ -1931,12 +1943,15 @@
         askConfirm('Delete your account permanently?', 'Your profile, photo, and chats will be deleted forever.', async () => {
           if (!isDemo && supa && currentUser) {
             try {
-              await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]).catch(() => {});
-              await supa.from('chat_messages').delete().eq('sender_id', currentUser.id);
-              await supa.from('room_members').delete().eq('user_id', currentUser.id);
+              // Notify other side to remove 1-to-1 DM rooms immediately
+              rooms.filter(r => !r.is_group).forEach(r => sendLiveEvent('del_room', { room_id: r.id }));
+              try { await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]); } catch (e) {}
               const { error: rpcErr } = await supa.rpc('delete_my_account');
               if (rpcErr) {
+                await supa.from('chat_messages').delete().eq('sender_id', currentUser.id);
+                await supa.from('room_members').delete().eq('user_id', currentUser.id);
                 await supa.from('profiles').delete().eq('id', currentUser.id);
+                showToast('Run delete_my_account SQL for full removal!');
               }
             } catch (e) {}
             if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
@@ -2262,7 +2277,14 @@
         const dl = document.getElementById('directFriendsList');
         const connected = getConnectedFriends();
         if (queryDigits && queryDigits.length >= 8) {
-          const matches = profiles.filter(p => p.id !== currentUser?.id && phonesMatch(p.phone, queryDigits));
+          const seenPhones = new Set();
+          const matches = profiles.filter(p => {
+            if (p.id === currentUser?.id || !phonesMatch(p.phone, queryDigits)) return false;
+            const np = normalizePhone(p.phone);
+            if (seenPhones.has(np)) return false;
+            seenPhones.add(np);
+            return true;
+          });
           dl.innerHTML = matches.length === 0
             ? `<p class="text-xs text-rose-500 text-center py-5">No user found with this mobile number.</p>`
             : matches.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100 dark:bg-blue-500/15 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.phone || '')}</p></div><span class="text-xs font-bold text-[#0084FF]">Chat</span></button>`).join('');
