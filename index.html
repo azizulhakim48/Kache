@@ -58,6 +58,7 @@
       pointer-events: auto;
     }
 
+    .msg-pressable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     @media (max-width: 767px) { .mobile-hidden { display: none !important; } }
   </style>
 </head>
@@ -126,10 +127,10 @@
     <aside id="sidebar" class="w-full md:w-[320px] lg:w-[348px] shrink-0 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 h-full z-20">
       <div class="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="relative shrink-0">
-            <div id="myTopAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">H</div>
+          <button id="btnOpenAvatarModal" type="button" title="Change profile photo" class="relative shrink-0 group focus:outline-none">
+            <div id="myTopAvatar" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm ring-0 group-hover:ring-2 group-hover:ring-[#0084FF]/60 transition">H</div>
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
-          </div>
+          </button>
           <div class="min-w-0">
             <h1 class="text-xl font-bold tracking-tight leading-none truncate">Kache</h1>
             <p id="mySubtitle" class="text-[10px] font-semibold text-[#0084FF] dark:text-blue-400 mt-0.5 truncate">Built by Hakim</p>
@@ -356,6 +357,21 @@
     <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-[88vh] rounded-xl shadow-2xl object-contain" />
   </div>
 
+  <!-- PROFILE PHOTO MODAL -->
+  <div id="avatarModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xs border border-slate-200 dark:border-slate-800 p-6 text-center">
+      <h4 class="text-base font-bold mb-1">Profile Photo</h4>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Auto-resized to tiny 160×160 (~5–12 KB) to stay fast &amp; save storage.</p>
+      <div id="avatarModalPreview" class="w-24 h-24 mx-auto mb-5 rounded-full overflow-hidden bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white text-2xl font-bold shadow-md"></div>
+      <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+      <div class="space-y-2">
+        <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold transition">Upload New Photo</button>
+        <button id="btnRemoveAvatar" type="button" class="hidden w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">Remove Photo</button>
+        <button id="btnCloseAvatarModal" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CONFIRM DELETE MODAL (in-page, sandbox-safe) -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
     <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-xs border border-slate-200 dark:border-slate-800 p-5 text-center">
@@ -366,6 +382,52 @@
         <button id="btnConfirmYes" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Delete</button>
       </div>
     </div>
+  </div>
+
+  <!-- IN-APP NOTIFICATION BANNER (works on both Mobile & Desktop) -->
+  <button id="notifBanner" type="button" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-24px)] max-w-sm bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 text-left border border-white/10 dark:border-slate-200 fade-in">
+    <span class="w-9 h-9 rounded-full bg-[#0084FF] text-white flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </span>
+    <span class="min-w-0 flex-1">
+      <span id="notifBannerTitle" class="block text-xs font-bold truncate"></span>
+      <span id="notifBannerBody" class="block text-[11px] opacity-80 truncate"></span>
+    </span>
+    <span class="text-[10px] font-semibold text-[#0084FF] shrink-0">Open</span>
+  </button>
+
+  <!-- LONG-PRESS / RIGHT-CLICK MESSAGE ACTION SHEET -->
+  <div id="msgActionSheet" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 fade-in">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+      <div id="sheetReactRow" class="flex items-center justify-between px-2 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800"></div>
+      <div class="space-y-1">
+        <button id="sheetBtnReply" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-left transition">
+          <svg class="w-4 h-4 text-[#0084FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+          <span>Reply</span>
+        </button>
+        <button id="sheetBtnEdit" type="button" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-left transition">
+          <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Edit message</span>
+        </button>
+        <button id="sheetBtnUnsend" type="button" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-medium text-rose-600 dark:text-rose-400 text-left transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <span>Unsend (Delete forever)</span>
+        </button>
+      </div>
+      <button id="sheetBtnCancel" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
+    </div>
+  </div>
+
+  <!-- EDIT MESSAGE MODAL -->
+  <div id="editMsgModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <form id="editMsgForm" class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+      <h4 class="text-base font-bold">Edit message</h4>
+      <input id="editMsgInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+      <div class="flex gap-2">
+        <button id="btnCancelEditMsg" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold">Save</button>
+      </div>
+    </form>
   </div>
 
   <!-- TOAST -->
@@ -400,6 +462,13 @@
       let inChatSearch = '';
       let replyTarget = null;
       let openActionMsgId = null;
+      let sheetTargetMsgId = null;
+      let editTargetMsgId = null;
+      let longPressTimer = null;
+      let notifBannerTimer = null;
+      let notifBannerRoomId = null;
+      let sharedAudioCtx = null;
+      let swReg = null;
       let globalChannel = null;
       let presenceChannel = null;
       let onlineUserIds = new Set();
@@ -419,32 +488,93 @@
       let playTimeout = null;
       let toastTimer = null;
 
-      // Audio ping chime (no external file needed!)
+      // Unlock AudioContext on first user interaction so mobile chime works!
+      function unlockAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        } catch (e) {}
+      }
+      document.addEventListener('touchstart', unlockAudio, { passive: true, once: false });
+      document.addEventListener('click', unlockAudio, { passive: true, once: false });
+
+      // Lightweight Service Worker for Android Chrome notifications
+      async function ensureNotifSW() {
+        if (!('serviceWorker' in navigator)) return null;
+        if (swReg) return swReg;
+        try {
+          const swCode = `
+            self.addEventListener('notificationclick', function(e) {
+              e.notification.close();
+              e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+                if (list.length > 0) return list[0].focus();
+                return clients.openWindow('/');
+              }));
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'text/javascript' });
+          const url = URL.createObjectURL(blob);
+          swReg = await navigator.serviceWorker.register(url);
+          return swReg;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Audio ping chime (works on both desktop & mobile once unlocked!)
       function playNotifSound() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+          const ctx = sharedAudioCtx;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(660, ctx.currentTime);
           osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start();
-          osc.stop(ctx.currentTime + 0.26);
+          osc.stop(ctx.currentTime + 0.3);
         } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate([90, 45, 90]); } catch (e) {}
       }
 
-      function showBrowserNotif(title, body) {
+      function showInAppNotifBanner(title, body, roomId) {
+        const banner = document.getElementById('notifBanner');
+        if (!banner) return;
+        document.getElementById('notifBannerTitle').textContent = title;
+        document.getElementById('notifBannerBody').textContent = body;
+        notifBannerRoomId = roomId || null;
+        banner.classList.remove('hidden');
+        clearTimeout(notifBannerTimer);
+        notifBannerTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
+      }
+
+      async function showBrowserNotif(title, body, roomId) {
+        // Always show in-app banner if not actively viewing that exact room
+        if (roomId !== activeRoomId || document.visibilityState !== 'visible') {
+          showInAppNotifBanner(title, body, roomId);
+        }
         try {
           if (!('Notification' in window) || Notification.permission !== 'granted') return;
-          if (document.visibilityState === 'visible') return;
-          new Notification(title, { body, tag: 'kache-msg' });
-        } catch (e) {}
+          if (document.visibilityState === 'visible' && roomId === activeRoomId) return;
+          const opts = { body, tag: 'kache-msg-' + (roomId || 'all'), renotify: true, vibrate: [100, 50, 100] };
+          const reg = await ensureNotifSW();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, opts);
+          } else {
+            new Notification(title, opts);
+          }
+        } catch (e) {
+          // Mobile Chrome blocks raw new Notification() if SW isn't active — in-app banner already handled it!
+        }
       }
 
       function updateDocumentTitle() {
@@ -503,6 +633,34 @@
           reader.onerror = () => resolve(file);
           reader.readAsDataURL(file);
         });
+      }
+      async function compressAvatarFile(file, size = 160, quality = 0.62) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const reader = new FileReader();
+          reader.onload = ev => {
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = size; canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', quality);
+            };
+            img.onerror = () => resolve(file);
+            img.src = ev.target.result;
+          };
+          reader.onerror = () => resolve(file);
+          reader.readAsDataURL(file);
+        });
+      }
+      function getAvatarUrlById(uid) {
+        if (!uid) return null;
+        if (currentUser && uid === currentUser.id && currentUser.avatar_url) return currentUser.avatar_url;
+        const p = profiles.find(x => x.id === uid);
+        return p?.avatar_url || null;
       }
       function extractStoragePath(url) {
         if (!url || typeof url !== 'string') return null;
@@ -626,11 +784,14 @@
         return [...result, ...dmByFriend.values()];
       }
 
-      function renderAvatar(name, isGroup, size = 'w-11 h-11', textSize = 'text-sm', isOnline = false) {
+      function renderAvatar(name, isGroup, size = 'w-11 h-11', textSize = 'text-sm', isOnline = false, avatarUrl = null) {
+        const inner = (!isGroup && avatarUrl)
+          ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" onerror="this.remove();" />`
+          : (isGroup ? `<svg class="w-1/2 h-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` : escapeHtml(initials(name)));
         return `
           <div class="relative shrink-0 ${size}">
-            <div class="${size} rounded-full bg-gradient-to-br ${gradFor(name)} flex items-center justify-center text-white font-semibold ${textSize} shadow-sm select-none">
-              ${isGroup ? `<svg class="w-1/2 h-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` : escapeHtml(initials(name))}
+            <div class="${size} rounded-full overflow-hidden bg-gradient-to-br ${gradFor(name)} flex items-center justify-center text-white font-semibold ${textSize} shadow-sm select-none">
+              ${inner}
             </div>
             ${isOnline ? `<span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>` : ''}
           </div>
@@ -641,7 +802,11 @@
         applyTheme();
         updateHideButtonUI();
         updateDocumentTitle();
-        myTopAvatar.textContent = initials(currentUser?.display_name || 'H');
+        if (currentUser?.avatar_url) {
+          myTopAvatar.innerHTML = `<img src="${escapeHtml(currentUser.avatar_url)}" alt="Me" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${escapeHtml(initials(currentUser?.display_name || 'H'))}'" />`;
+        } else {
+          myTopAvatar.textContent = initials(currentUser?.display_name || 'H');
+        }
         mySubtitle.textContent = `${currentUser?.display_name || 'Hakim'} • Built by Hakim`;
         modeBadge.textContent = isDemo ? 'Demo' : `Live (${profiles.length})`;
 
@@ -650,7 +815,7 @@
           ? `<span class="text-xs text-slate-400 py-1">No visible friends yet</span>`
           : others.map(f => `
             <button data-start-dm="${f.id}" class="flex flex-col items-center gap-1 shrink-0 w-14 group">
-              ${renderAvatar(f.display_name, false, 'w-11 h-11', 'text-sm', isUserOnline(f.id))}
+              ${renderAvatar(f.display_name, false, 'w-11 h-11', 'text-sm', isUserOnline(f.id), f.avatar_url)}
               <span class="text-[11px] text-slate-600 dark:text-slate-300 truncate w-full text-center">${escapeHtml(f.display_name.split(' ')[0])}</span>
             </button>
           `).join('');
@@ -692,7 +857,7 @@
 
             return `
               <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'}">
-                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', isOnline)}
+                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', isOnline, r.is_group ? null : getAvatarUrlById((r.members || []).find(m => m.id !== currentUser.id)?.id))}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm truncate ${unread > 0 ? 'font-bold text-slate-950 dark:text-white' : 'font-semibold text-slate-800 dark:text-slate-100'}">${escapeHtml(name)}</span>
@@ -726,7 +891,7 @@
           ? (room.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
           : isUserOnline(otherMem?.id);
 
-        headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline);
+        headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline, room.is_group ? null : (otherMem?.avatar_url || getAvatarUrlById(otherMem?.id)));
         headerTitle.textContent = rName;
         headerStatus.textContent = room.is_group
           ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
@@ -742,11 +907,70 @@
         renderInfo(room);
       }
 
+      function renderTicks(m, isMe) {
+        if (!isMe) return '';
+        const otherOnline = (() => {
+          const r = getActiveRoom();
+          if (!r) return false;
+          if (r.is_group) return (r.members || []).some(mem => mem.id !== currentUser?.id && isUserOnline(mem.id));
+          const other = (r.members || []).find(mem => mem.id !== currentUser?.id);
+          return other ? isUserOnline(other.id) : false;
+        })();
+
+        const isSeen = !!m.seen_at;
+        const isDelivered = isSeen || !!m.delivered_at || otherOnline;
+
+        if (isSeen) {
+          // 2 GREEN ticks (Seen)
+          return `<span class="inline-flex items-center ml-1 text-emerald-500" title="Seen">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 13 7 18 16 7"/><polyline points="9 13 13 17 22 6"/></svg>
+          </span>`;
+        }
+        if (isDelivered) {
+          // 2 gray ticks (Delivered)
+          return `<span class="inline-flex items-center ml-1 text-slate-400" title="Delivered">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 13 7 18 16 7"/><polyline points="9 13 13 17 22 6"/></svg>
+          </span>`;
+        }
+        // 1 gray tick (Sent)
+        return `<span class="inline-flex items-center ml-1 text-slate-400" title="Sent">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>
+        </span>`;
+      }
+
+      async function markRoomMessagesDelivered(room) {
+        if (isDemo || !supa || !currentUser || !room || !room.messages) return;
+        const ids = room.messages.filter(m => m.sender_id !== currentUser.id && !m.delivered_at).map(m => m.id);
+        if (ids.length === 0) return;
+        const now = new Date().toISOString();
+        room.messages.forEach(m => { if (ids.includes(m.id)) m.delivered_at = now; });
+        try {
+          await supa.from('chat_messages').update({ delivered_at: now }).in('id', ids);
+        } catch (e) {}
+      }
+
+      async function markRoomMessagesSeen(room) {
+        if (isDemo || !supa || !currentUser || !room || !room.messages) return;
+        if (document.visibilityState !== 'visible') return;
+        const ids = room.messages.filter(m => m.sender_id !== currentUser.id && !m.seen_at).map(m => m.id);
+        if (ids.length === 0) return;
+        const now = new Date().toISOString();
+        room.messages.forEach(m => {
+          if (ids.includes(m.id)) {
+            if (!m.delivered_at) m.delivered_at = now;
+            m.seen_at = now;
+          }
+        });
+        try {
+          await supa.from('chat_messages').update({ delivered_at: now, seen_at: now }).in('id', ids);
+        } catch (e) {}
+      }
+
       function renderMessages(room) {
         const term = inChatSearch.trim().toLowerCase();
         let matchCount = 0;
         const accent = room.themeColor || '#0084FF';
-        const banner = `<div class="flex justify-center my-3"><span class="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">${room.is_group ? 'Private Group • Media auto-deletes in 24h' : 'Private 1-to-1 • Tap message to react or delete'}</span></div>`;
+        const banner = `<div class="flex justify-center my-3"><span class="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">${room.is_group ? 'Private Group • Long-press message to react/edit/unsend' : 'Private 1-to-1 • Long-press message to react, edit or unsend'}</span></div>`;
 
         if (!room.messages || room.messages.length === 0) {
           messagesContainer.innerHTML = banner + `<div class="text-center py-12 text-sm text-slate-400">No messages yet. Say hi! 👋</div>`;
@@ -800,7 +1024,10 @@
               <button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0084FF]" title="Reply">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
               </button>
-              ${isMe ? `<button data-dm-del="${m.id}" class="p-0.5 text-slate-500 hover:text-rose-500" title="Delete message">
+              ${isMe && !m.media_type ? `<button data-ed="${m.id}" class="p-0.5 text-slate-500 hover:text-amber-500" title="Edit message">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </button>` : ''}
+              ${isMe ? `<button data-dm-del="${m.id}" class="p-0.5 text-slate-500 hover:text-rose-500" title="Unsend">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
               </button>` : ''}
             </div>`;
@@ -808,13 +1035,13 @@
           const otherOnline = !isMe && isUserOnline(m.sender_id);
           return `
             <div class="msg-row ${openActionMsgId === m.id ? 'actions-open' : ''} flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} msg-in">
-              ${!isMe ? renderAvatar(m.sender_name || 'F', false, 'w-7 h-7', 'text-[10px]', otherOnline) : ''}
+              ${!isMe ? renderAvatar(m.sender_name || 'F', false, 'w-7 h-7', 'text-[10px]', otherOnline, getAvatarUrlById(m.sender_id)) : ''}
               ${isMe ? actions : ''}
-              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]">
+              <div data-msg-press="${m.id}" class="msg-pressable flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]">
                 ${room.is_group && !isMe ? `<span class="text-[11px] text-slate-400 ml-1 mb-0.5">${escapeHtml(m.sender_name)}</span>` : ''}
                 ${body}
                 ${reactHtml}
-                <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(formatTime(m.created_at))}</span>
+                <span class="text-[10px] text-slate-400 mt-0.5 px-1 inline-flex items-center">${escapeHtml(formatTime(m.created_at))}${renderTicks(m, isMe)}</span>
               </div>
               ${!isMe ? actions : ''}
             </div>`;
@@ -869,29 +1096,127 @@
           messageInput.focus();
         }));
 
-        // Delete message handler
-        messagesContainer.querySelectorAll('[data-dm-del]').forEach(el => el.addEventListener('click', () => {
-          const msgId = el.dataset.dmDel;
-          askConfirm('Delete message?', 'This message will be removed.', async () => {
-            room.messages = room.messages.filter(x => x.id !== msgId);
-            openActionMsgId = null;
-            renderApp();
-            if (!isDemo && supa) {
-              const { error } = await supa.from('chat_messages').delete().eq('id', msgId);
-              if (error) showToast('Run SQL delete policy first!');
-            }
-            showToast('Message deleted');
+        // Long-press (mobile) & right-click (desktop) -> open React / Reply / Edit / Unsend sheet
+        messagesContainer.querySelectorAll('[data-msg-press]').forEach(el => {
+          const mid = el.dataset.msgPress;
+          const startPress = () => {
+            clearTimeout(longPressTimer);
+            longPressTimer = setTimeout(() => {
+              try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+              openMsgActionSheet(mid);
+            }, 420);
+          };
+          const cancelPress = () => clearTimeout(longPressTimer);
+          el.addEventListener('touchstart', startPress, { passive: true });
+          el.addEventListener('touchend', cancelPress, { passive: true });
+          el.addEventListener('touchmove', cancelPress, { passive: true });
+          el.addEventListener('touchcancel', cancelPress, { passive: true });
+          el.addEventListener('contextmenu', e => {
+            e.preventDefault();
+            openMsgActionSheet(mid);
           });
+        });
+
+        // Edit button on hover bar
+        messagesContainer.querySelectorAll('[data-ed]').forEach(el => el.addEventListener('click', () => {
+          openEditMsgModal(el.dataset.ed);
+        }));
+
+        // Unsend / Permanent delete message handler
+        messagesContainer.querySelectorAll('[data-dm-del]').forEach(el => el.addEventListener('click', () => {
+          confirmUnsendMessage(el.dataset.dmDel);
         }));
 
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      function toggleReaction(room, msgId, emoji) {
+        if (!room) return;
+        const msg = room.messages.find(x => x.id === msgId);
+        if (!msg) return;
+        const next = Array.isArray(msg.reactions) ? [...msg.reactions] : [];
+        const i = next.indexOf(emoji);
+        if (i >= 0) next.splice(i, 1); else next.push(emoji);
+        msg.reactions = next;
+        openActionMsgId = null;
+        renderMessages(room);
+        if (!isDemo && supa) {
+          supa.from('chat_messages').update({ reactions: next }).eq('id', msg.id).then(({ error }) => {
+            if (error) showToast('React save failed: run SQL update policy');
+          });
+        }
+      }
+
+      function startReplyTo(room, msgId) {
+        if (!room) return;
+        const msg = room.messages.find(x => x.id === msgId);
+        if (!msg) return;
+        replyTarget = { sender: msg.sender_name, text: msg.media_type === 'image' ? 'Photo' : (msg.media_type === 'voice' ? 'Voice note' : msg.text) };
+        document.getElementById('replySender').textContent = `Replying to ${replyTarget.sender}`;
+        document.getElementById('replyPreview').textContent = replyTarget.text;
+        replyBar.classList.remove('hidden');
+        openActionMsgId = null;
+        messageInput.focus();
+      }
+
+      function openEditMsgModal(msgId) {
+        const room = getActiveRoom();
+        if (!room) return;
+        const msg = room.messages.find(x => x.id === msgId);
+        if (!msg || msg.sender_id !== currentUser.id || msg.media_type) return;
+        editTargetMsgId = msgId;
+        document.getElementById('editMsgInput').value = msg.text || '';
+        document.getElementById('editMsgModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('editMsgInput').focus(), 40);
+      }
+
+      function confirmUnsendMessage(msgId) {
+        const room = getActiveRoom();
+        if (!room) return;
+        const msg = room.messages.find(x => x.id === msgId);
+        if (!msg || msg.sender_id !== currentUser.id) return;
+        askConfirm('Unsend message?', 'This will permanently delete it and it cannot be restored.', async () => {
+          if (!isDemo && supa) {
+            if (msg.media_url) {
+              const p = extractStoragePath(msg.media_url);
+              if (p) await supa.storage.from('chat-media').remove([p]).catch(() => {});
+            }
+            const { data: delRows, error } = await supa.from('chat_messages').delete().eq('id', msgId).select();
+            if (error || !delRows || delRows.length === 0) {
+              showToast('Permanent delete blocked! Run delete SQL policy.');
+              return;
+            }
+          }
+          room.messages = room.messages.filter(x => x.id !== msgId);
+          openActionMsgId = null;
+          renderApp();
+          showToast('Message unsent permanently');
+        });
+      }
+
+      function openMsgActionSheet(msgId) {
+        const room = getActiveRoom();
+        if (!room) return;
+        const msg = room.messages.find(x => x.id === msgId);
+        if (!msg) return;
+        sheetTargetMsgId = msgId;
+        const isMe = msg.sender_id === currentUser.id;
+        const reactRow = document.getElementById('sheetReactRow');
+        reactRow.innerHTML = QUICK_REACTS.map(e => `<button type="button" data-sr="${e}" class="w-10 h-10 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-xl flex items-center justify-center transition">${e}</button>`).join('');
+        reactRow.querySelectorAll('[data-sr]').forEach(b => b.addEventListener('click', () => {
+          toggleReaction(room, msgId, b.dataset.sr);
+          document.getElementById('msgActionSheet').classList.add('hidden');
+        }));
+        document.getElementById('sheetBtnEdit').classList.toggle('hidden', !(isMe && !msg.media_type));
+        document.getElementById('sheetBtnUnsend').classList.toggle('hidden', !isMe);
+        document.getElementById('msgActionSheet').classList.remove('hidden');
       }
 
       function renderInfo(room) {
         const rName = displayRoomName(room);
         const photos = (room.messages || []).filter(m => m.media_type === 'image' && m.media_url && !isMediaExpired(m)).map(m => m.media_url);
         infoContent.innerHTML = `
-          ${renderAvatar(rName, room.is_group, 'w-20 h-20', 'text-2xl', !room.is_group && isUserOnline((room.members || []).find(m => m.id !== currentUser.id)?.id))}
+          ${renderAvatar(rName, room.is_group, 'w-20 h-20', 'text-2xl', !room.is_group && isUserOnline((room.members || []).find(m => m.id !== currentUser.id)?.id), room.is_group ? null : getAvatarUrlById((room.members || []).find(m => m.id !== currentUser.id)?.id))}
           <h3 class="mt-3 text-base font-bold">${escapeHtml(rName)}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${room.is_group ? 'Private Group' : 'Private 1-to-1 Chat'}</p>
 
@@ -913,7 +1238,7 @@
               <span class="text-[11px] font-bold text-[#0084FF]">${(room.members || []).length}</span>
             </div>
             <ul class="space-y-2">
-              ${(room.members || []).map(m => `<li class="flex items-center gap-2.5 text-sm"><span class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-[11px] font-bold flex items-center justify-center">${escapeHtml(initials(m.display_name))}</span><span class="truncate">${escapeHtml(m.display_name)}${m.id === currentUser.id ? ' (You)' : ''}</span></li>`).join('')}
+              ${(room.members || []).map(m => `<li class="flex items-center gap-2.5 text-sm">${renderAvatar(m.display_name, false, 'w-7 h-7', 'text-[11px]', isUserOnline(m.id), getAvatarUrlById(m.id))}<span class="truncate">${escapeHtml(m.display_name)}${m.id === currentUser.id ? ' (You)' : ''}</span></li>`).join('')}
             </ul>
           </div>
 
@@ -923,10 +1248,31 @@
           </div>`;
 
         document.getElementById('btnDeleteRoom').addEventListener('click', () => {
-          askConfirm(`Delete "${rName}"?`, 'This will delete the chat for everyone.', async () => {
+          askConfirm(`Delete "${rName}" permanently?`, 'All messages, photos & voice notes will be permanently erased.', async () => {
             if (!isDemo && supa) {
-              const { error } = await supa.from('rooms').delete().eq('id', room.id);
-              if (error) { showToast('Run SQL delete policy first!'); return; }
+              try {
+                // 1) Delete any stored media files for this room
+                const paths = (room.messages || []).map(m => extractStoragePath(m.media_url)).filter(Boolean);
+                if (paths.length > 0) await supa.storage.from('chat-media').remove(paths).catch(() => {});
+
+                // 2) Delete all messages inside this room
+                const { error: msgErr } = await supa.from('chat_messages').delete().eq('room_id', room.id);
+                if (msgErr) throw msgErr;
+
+                // 3) Delete room memberships
+                const { error: memErr } = await supa.from('room_members').delete().eq('room_id', room.id);
+                if (memErr) throw memErr;
+
+                // 4) Delete the room itself and verify it actually deleted
+                const { data: delRooms, error: roomErr } = await supa.from('rooms').delete().eq('id', room.id).select();
+                if (roomErr) throw roomErr;
+                if (!delRooms || delRooms.length === 0) {
+                  throw new Error('Delete policy missing in Supabase SQL');
+                }
+              } catch (err) {
+                showToast('Permanent delete failed: ' + (err.message || 'Run delete SQL'));
+                return;
+              }
             }
             rooms = rooms.filter(r => r.id !== room.id);
             delete unreadMap[room.id];
@@ -934,7 +1280,7 @@
             infoPanel.classList.add('hidden');
             infoPanel.classList.remove('fixed','inset-y-0','right-0','shadow-2xl');
             renderApp();
-            showToast('Chat deleted');
+            showToast('Chat permanently deleted');
           });
         });
 
@@ -981,8 +1327,9 @@
           if (presenceChannel && currentUser) {
             presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() }).catch(() => {});
           }
-          if (activeRoomId && unreadMap[activeRoomId]) {
-            unreadMap[activeRoomId] = 0;
+          if (activeRoomId) {
+            if (unreadMap[activeRoomId]) unreadMap[activeRoomId] = 0;
+            markRoomMessagesSeen(getActiveRoom());
             renderApp();
           }
         }
@@ -1010,9 +1357,12 @@
               if (fromOther) {
                 playNotifSound();
                 const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : msg.text);
-                showBrowserNotif(msg.sender_name || 'Kache', preview);
+                showBrowserNotif(msg.sender_name || 'Kache', preview, msg.room_id);
                 if (msg.room_id !== activeRoomId || document.visibilityState !== 'visible') {
                   unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
+                  markRoomMessagesDelivered(target);
+                } else {
+                  markRoomMessagesSeen(target);
                 }
               }
               renderApp();
@@ -1035,6 +1385,16 @@
               });
               renderApp();
             })
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'rooms' }, payload => {
+              const delRoomId = payload.old?.id;
+              if (!delRoomId) return;
+              rooms = rooms.filter(r => r.id !== delRoomId);
+              delete unreadMap[delRoomId];
+              if (activeRoomId === delRoomId) {
+                activeRoomId = dedupeRooms(rooms)[0]?.id || null;
+              }
+              renderApp();
+            })
             .subscribe();
         } catch (e) {}
       }
@@ -1042,12 +1402,17 @@
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
-          let profRes = await supa.from('profiles').select('id, display_name, email, is_hidden').order('created_at', { ascending: true });
+          let profRes = await supa.from('profiles').select('id, display_name, email, is_hidden, avatar_url').order('created_at', { ascending: true });
+          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, is_hidden').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
           if (profRes.error) throw profRes.error;
           profiles = profRes.data || [];
           const mine = profiles.find(p => p.id === currentUser.id);
-          if (mine) { currentUser.display_name = mine.display_name; myHidden = !!mine.is_hidden; }
+          if (mine) {
+            currentUser.display_name = mine.display_name;
+            currentUser.avatar_url = mine.avatar_url || null;
+            myHidden = !!mine.is_hidden;
+          }
 
           const { data: memRows, error: mErr } = await supa.from('room_members').select('room_id').eq('user_id', currentUser.id);
           if (mErr) throw mErr;
@@ -1076,7 +1441,11 @@
           renderApp();
           startPresence();
           startGlobalMessagesChannel();
-          if (activeRoomId) cleanupExpiredMedia(getActiveRoom());
+          rooms.forEach(r => markRoomMessagesDelivered(r));
+          if (activeRoomId) {
+            cleanupExpiredMedia(getActiveRoom());
+            markRoomMessagesSeen(getActiveRoom());
+          }
         } catch (err) {
           showToast('Database error: ' + (err.message || 'Check SQL setup'));
         }
@@ -1091,6 +1460,7 @@
         const room = getActiveRoom();
         if (!room) return;
         cleanupExpiredMedia(room);
+        markRoomMessagesSeen(room);
         renderApp();
         if (openMobile && window.innerWidth < 768) {
           sidebar.classList.add('mobile-hidden');
@@ -1311,13 +1681,144 @@
         appEl.classList.add('hidden'); authScreen.classList.remove('hidden');
       });
 
-      // Controls
-      document.getElementById('btnNotifToggle').addEventListener('click', () => {
-        playNotifSound();
-        if ('Notification' in window) {
-          Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifications enabled!' : 'Notifications blocked in browser'));
+      // Profile Photo Modal handlers
+      function openAvatarModal() {
+        const prev = document.getElementById('avatarModalPreview');
+        if (currentUser?.avatar_url) {
+          prev.innerHTML = `<img src="${escapeHtml(currentUser.avatar_url)}" alt="Profile" class="w-full h-full object-cover" />`;
+          document.getElementById('btnRemoveAvatar').classList.remove('hidden');
         } else {
-          showToast('Sound alert enabled');
+          prev.textContent = initials(currentUser?.display_name || 'H');
+          document.getElementById('btnRemoveAvatar').classList.add('hidden');
+        }
+        document.getElementById('avatarModal').classList.remove('hidden');
+      }
+      document.getElementById('btnOpenAvatarModal').addEventListener('click', openAvatarModal);
+      document.getElementById('btnCloseAvatarModal').addEventListener('click', () => document.getElementById('avatarModal').classList.add('hidden'));
+      document.getElementById('avatarModal').addEventListener('click', e => {
+        if (e.target.id === 'avatarModal') e.target.classList.add('hidden');
+      });
+      document.getElementById('btnPickAvatar').addEventListener('click', () => document.getElementById('avatarFileInput').click());
+      document.getElementById('avatarFileInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file || !currentUser) return;
+        showToast('Compressing profile photo...');
+        const tinyBlob = await compressAvatarFile(file, 160, 0.62);
+        const kb = Math.max(1, Math.round((tinyBlob.size || file.size) / 1024));
+        if (isDemo) {
+          const r = new FileReader();
+          r.onload = ev => {
+            currentUser.avatar_url = ev.target.result;
+            const me = profiles.find(p => p.id === currentUser.id);
+            if (me) me.avatar_url = ev.target.result;
+            openAvatarModal();
+            renderApp();
+            showToast(`Profile photo updated (~${kb} KB)`);
+          };
+          r.readAsDataURL(tinyBlob);
+          return;
+        }
+        try {
+          const path = `avatars/${currentUser.id}.jpg`;
+          const { error: uErr } = await supa.storage.from('chat-media').upload(path, tinyBlob, {
+            upsert: true,
+            contentType: 'image/jpeg',
+            cacheControl: '3600',
+          });
+          if (uErr) throw uErr;
+          const publicUrl = supa.storage.from('chat-media').getPublicUrl(path).data.publicUrl + '?t=' + Date.now();
+          const { error: pErr } = await supa.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
+          if (pErr) throw pErr;
+          currentUser.avatar_url = publicUrl;
+          const me = profiles.find(p => p.id === currentUser.id);
+          if (me) me.avatar_url = publicUrl;
+          openAvatarModal();
+          renderApp();
+          showToast(`Profile photo saved (~${kb} KB)!`);
+        } catch (err) {
+          showToast('Photo error: ' + (err.message || 'Run SQL first'));
+        }
+      });
+      document.getElementById('btnRemoveAvatar').addEventListener('click', async () => {
+        if (!currentUser) return;
+        if (!isDemo && supa) {
+          await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]).catch(() => {});
+          const { error } = await supa.from('profiles').update({ avatar_url: null }).eq('id', currentUser.id);
+          if (error) { showToast('Remove error: ' + error.message); return; }
+        }
+        currentUser.avatar_url = null;
+        const me = profiles.find(p => p.id === currentUser.id);
+        if (me) me.avatar_url = null;
+        openAvatarModal();
+        renderApp();
+        showToast('Profile photo removed');
+      });
+
+      // Notification banner click
+      document.getElementById('notifBanner').addEventListener('click', () => {
+        document.getElementById('notifBanner').classList.add('hidden');
+        if (notifBannerRoomId) selectRoom(notifBannerRoomId, true);
+      });
+
+      // Action Sheet controls
+      document.getElementById('sheetBtnCancel').addEventListener('click', () => {
+        document.getElementById('msgActionSheet').classList.add('hidden');
+      });
+      document.getElementById('msgActionSheet').addEventListener('click', e => {
+        if (e.target.id === 'msgActionSheet') e.target.classList.add('hidden');
+      });
+      document.getElementById('sheetBtnReply').addEventListener('click', () => {
+        document.getElementById('msgActionSheet').classList.add('hidden');
+        if (sheetTargetMsgId) startReplyTo(getActiveRoom(), sheetTargetMsgId);
+      });
+      document.getElementById('sheetBtnEdit').addEventListener('click', () => {
+        document.getElementById('msgActionSheet').classList.add('hidden');
+        if (sheetTargetMsgId) openEditMsgModal(sheetTargetMsgId);
+      });
+      document.getElementById('sheetBtnUnsend').addEventListener('click', () => {
+        document.getElementById('msgActionSheet').classList.add('hidden');
+        if (sheetTargetMsgId) confirmUnsendMessage(sheetTargetMsgId);
+      });
+
+      // Edit Message Modal controls
+      document.getElementById('btnCancelEditMsg').addEventListener('click', () => {
+        editTargetMsgId = null;
+        document.getElementById('editMsgModal').classList.add('hidden');
+      });
+      document.getElementById('editMsgForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const newText = document.getElementById('editMsgInput').value.trim();
+        const room = getActiveRoom();
+        if (!newText || !room || !editTargetMsgId) return;
+        const msg = room.messages.find(x => x.id === editTargetMsgId);
+        if (!msg) return;
+        const oldText = msg.text;
+        msg.text = newText;
+        document.getElementById('editMsgModal').classList.add('hidden');
+        renderApp();
+        if (!isDemo && supa) {
+          const { data: updRows, error } = await supa.from('chat_messages').update({ text: newText }).eq('id', msg.id).select();
+          if (error || !updRows || updRows.length === 0) {
+            msg.text = oldText;
+            renderApp();
+            showToast('Edit failed: run update SQL policy');
+            return;
+          }
+        }
+        editTargetMsgId = null;
+        showToast('Message edited');
+      });
+
+      // Controls
+      document.getElementById('btnNotifToggle').addEventListener('click', async () => {
+        unlockAudio();
+        playNotifSound();
+        await ensureNotifSW();
+        if ('Notification' in window) {
+          Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifications enabled!' : 'In-app & sound alerts enabled!'));
+        } else {
+          showToast('In-app & sound alerts enabled!');
         }
       });
 
@@ -1575,13 +2076,13 @@
         const dl = document.getElementById('directFriendsList');
         dl.innerHTML = others.length === 0
           ? `<p class="text-sm text-slate-400 text-center py-6">No visible friends yet.</p>`
-          : others.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id))}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.email)}</p></div></button>`).join('');
+          : others.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.email)}</p></div></button>`).join('');
         dl.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => openOrCreateDM(b.dataset.dm)));
 
         const gl = document.getElementById('groupMembersSelect');
         gl.innerHTML = others.length === 0
           ? `<p class="text-xs text-slate-400 py-2">No other visible friends.</p>`
-          : others.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id))}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
+          : others.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id), f.avatar_url)}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
         const cbs = [...gl.querySelectorAll('input[name="gMem"]')];
         const upd = () => document.getElementById('groupSelectCount').textContent = `${cbs.filter(c => c.checked).length} selected`;
         cbs.forEach(cb => cb.addEventListener('change', upd));
