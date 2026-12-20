@@ -103,6 +103,10 @@
           <input id="signupName" type="text" required maxlength="28" placeholder="e.g. Tanvir Ahmed" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
         </div>
         <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mobile / WhatsApp Number</label>
+          <input id="signupPhone" type="tel" required minlength="8" maxlength="18" placeholder="e.g. 01712345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
           <input id="signupEmail" type="email" required placeholder="friend@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
         </div>
@@ -137,10 +141,6 @@
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button id="btnToggleHidden" title="Privacy: Hide or Show profile" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
-            <svg id="iconEyeOpen" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg id="iconEyeOff" class="w-[18px] h-[18px] hidden text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-          </button>
           <button id="btnThemeToggle" title="Toggle Dark/Light Mode" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
             <svg id="iconMoon" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="iconSun" class="w-[18px] h-[18px] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -158,7 +158,7 @@
       <div class="px-4 pb-2.5">
         <div class="relative flex items-center">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="chatSearchInput" type="text" placeholder="Search Kache" class="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0084FF]/40 transition" />
+          <input id="chatSearchInput" type="text" placeholder="Search chat or mobile number..." class="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0084FF]/40 transition" />
         </div>
       </div>
 
@@ -186,11 +186,12 @@
       <div id="conversationList" class="flex-1 overflow-y-auto custom-scroll px-2 py-2 space-y-0.5"></div>
 
       <!-- Create Group Footer -->
-      <div class="px-3.5 py-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex items-center gap-2">
-        <button id="btnQuickCreateGroup" class="flex-1 py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] dark:text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+      <div class="px-3.5 pt-2.5 pb-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex flex-col gap-1.5">
+        <button id="btnQuickCreateGroup" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] dark:text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           <span>Create Group</span>
         </button>
+        <p class="text-[10px] text-center text-slate-400 dark:text-slate-500">All copyright reserved by Azizul Hakim</p>
       </div>
     </aside>
 
@@ -327,9 +328,13 @@
         <button id="tabGroup" class="pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500">Create Group</button>
       </div>
 
-      <div id="panelDirect" class="p-5">
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Only you and the selected friend can read this private chat.</p>
-        <div id="directFriendsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+      <div id="panelDirect" class="p-5 space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Find someone by their exact <strong>Mobile / WhatsApp number</strong>. Once you chat, they stay saved in your list.</p>
+        <div class="flex gap-2">
+          <input id="directPhoneSearch" type="tel" placeholder="Enter mobile number..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <button id="btnFindByPhone" type="button" class="px-4 py-2 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold shrink-0 transition">Find</button>
+        </div>
+        <div id="directFriendsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
       </div>
 
       <form id="formCreateGroup" class="hidden p-5 space-y-4">
@@ -366,7 +371,10 @@
       <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
       <div class="space-y-2">
         <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold transition">Upload New Photo</button>
-        <button id="btnRemoveAvatar" type="button" class="hidden w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">Remove Photo</button>
+        <button id="btnRemoveAvatar" type="button" class="hidden w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-semibold transition">Remove Photo</button>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button id="btnDeleteAccount" type="button" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">Delete Account Permanently</button>
+        </div>
         <button id="btnCloseAvatarModal" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Close</button>
       </div>
     </div>
@@ -748,18 +756,24 @@
         if (isDemo) return true;
         return onlineUserIds.has(uid);
       }
-      function getVisibleFriends() {
-        return profiles.filter(p => {
-          if (p.id === currentUser?.id) return false;
-          if (p.is_hidden) return rooms.some(r => (r.members || []).some(m => m.id === p.id));
-          return true;
-        });
+      function normalizePhone(val) {
+        return String(val || '').replace(/[^0-9]/g, '');
       }
-      function updateHideButtonUI() {
-        document.getElementById('iconEyeOpen').classList.toggle('hidden', myHidden);
-        document.getElementById('iconEyeOff').classList.toggle('hidden', !myHidden);
-        document.getElementById('btnToggleHidden').title = myHidden ? 'Profile Hidden' : 'Profile Visible (Tap to hide)';
+      function phonesMatch(a, b) {
+        const na = normalizePhone(a);
+        const nb = normalizePhone(b);
+        if (!na || !nb || nb.length < 8) return false;
+        return na === nb || na.endsWith(nb) || nb.endsWith(na);
       }
+      // Only show users you have already connected/chatted with!
+      function getConnectedFriends() {
+        const connectedIds = new Set();
+        rooms.forEach(r => (r.members || []).forEach(m => {
+          if (m.id && m.id !== currentUser?.id) connectedIds.add(m.id);
+        }));
+        return profiles.filter(p => connectedIds.has(p.id));
+      }
+      function updateHideButtonUI() {}
 
       // Deduplicate 1-to-1 DMs so same friend never appears twice!
       function dedupeRooms(rawRooms) {
@@ -810,12 +824,12 @@
           myTopAvatar.textContent = initials(currentUser?.display_name || 'H');
         }
         mySubtitle.textContent = `${currentUser?.display_name || 'Hakim'} • Built by Hakim`;
-        modeBadge.textContent = isDemo ? 'Demo' : `Live (${profiles.length})`;
+        const connected = getConnectedFriends();
+        modeBadge.textContent = isDemo ? 'Demo' : `${connected.length} saved`;
 
-        const others = getVisibleFriends();
-        friendsRow.innerHTML = others.length === 0
-          ? `<span class="text-xs text-slate-400 py-1">No visible friends yet</span>`
-          : others.map(f => `
+        friendsRow.innerHTML = connected.length === 0
+          ? `<span class="text-[11px] text-slate-400 py-1">Search by mobile number to connect</span>`
+          : connected.map(f => `
             <button data-start-dm="${f.id}" class="flex flex-col items-center gap-1 shrink-0 w-14 group">
               ${renderAvatar(f.display_name, false, 'w-11 h-11', 'text-sm', isUserOnline(f.id), f.avatar_url)}
               <span class="text-[11px] text-slate-600 dark:text-slate-300 truncate w-full text-center">${escapeHtml(f.display_name.split(' ')[0])}</span>
@@ -824,13 +838,17 @@
         friendsRow.querySelectorAll('[data-start-dm]').forEach(b => b.addEventListener('click', () => openOrCreateDM(b.dataset.startDm)));
 
         const q = searchQuery.trim().toLowerCase();
+        const qDigits = normalizePhone(q);
         const uniqueRooms = dedupeRooms(rooms);
         const filtered = uniqueRooms
           .filter(r => {
             if (filterMode === 'direct' && r.is_group) return false;
             if (filterMode === 'groups' && !r.is_group) return false;
             if (!q) return true;
-            return displayRoomName(r).toLowerCase().includes(q);
+            const otherMem = !r.is_group ? (r.members || []).find(m => m.id !== currentUser?.id) : null;
+            const nameHit = displayRoomName(r).toLowerCase().includes(q);
+            const phoneHit = qDigits.length >= 4 && otherMem && normalizePhone(otherMem.phone).includes(qDigits);
+            return nameHit || phoneHit;
           })
           .sort((a, b) => {
             const ta = a.messages?.[a.messages.length - 1]?.created_at || a.created_at || '';
@@ -838,10 +856,32 @@
             return tb.localeCompare(ta);
           });
 
-        if (filtered.length === 0) {
-          conversationList.innerHTML = `<div class="text-center py-10 px-4 text-sm text-slate-400">No chats yet. Tap a friend above!</div>`;
+        // Show exact mobile-number match card when searching by number (even if NOT connected yet!)
+        let phoneMatchesHtml = '';
+        if (qDigits.length >= 8) {
+          const exactPeople = profiles.filter(p => p.id !== currentUser?.id && phonesMatch(p.phone, qDigits));
+          if (exactPeople.length > 0) {
+            phoneMatchesHtml = `
+              <div class="px-2 pt-1 pb-2 mb-1 border-b border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0084FF] px-1 mb-1">Found by Mobile Number</p>
+                ${exactPeople.map(p => `
+                  <button data-found-dm="${p.id}" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-left transition">
+                    ${renderAvatar(p.display_name, false, 'w-10 h-10', 'text-xs', isUserOnline(p.id), p.avatar_url)}
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.display_name)}</p>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(p.phone || '')}</p>
+                    </div>
+                    <span class="text-[11px] font-semibold text-[#0084FF] shrink-0">Chat</span>
+                  </button>
+                `).join('')}
+              </div>`;
+          }
+        }
+
+        if (filtered.length === 0 && !phoneMatchesHtml) {
+          conversationList.innerHTML = `<div class="text-center py-10 px-4 text-xs text-slate-400">${qDigits.length >= 8 ? 'No user found with that mobile number.' : 'Search by exact mobile number (e.g. 017...) to start a chat!'}</div>`;
         } else {
-          conversationList.innerHTML = filtered.map(r => {
+          conversationList.innerHTML = phoneMatchesHtml + filtered.map(r => {
             const name = displayRoomName(r);
             const unread = unreadMap[r.id] || 0;
             const last = (r.messages || [])[r.messages.length - 1];
@@ -858,21 +898,26 @@
               : isUserOnline((r.members || []).find(m => m.id !== currentUser.id)?.id);
 
             return `
-              <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'}">
+              <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : (unread > 0 ? 'bg-blue-50/45 dark:bg-blue-950/30 hover:bg-blue-50 dark:hover:bg-slate-800/80' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60')}">
                 ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', isOnline, r.is_group ? null : getAvatarUrlById((r.members || []).find(m => m.id !== currentUser.id)?.id))}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm truncate ${unread > 0 ? 'font-bold text-slate-950 dark:text-white' : 'font-semibold text-slate-800 dark:text-slate-100'}">${escapeHtml(name)}</span>
+                    <span class="text-sm truncate ${unread > 0 ? 'font-extrabold text-black dark:text-white' : 'font-semibold text-slate-800 dark:text-slate-100'}">${escapeHtml(name)}</span>
                     <span class="text-[11px] shrink-0 ${unread > 0 ? 'text-[#0084FF] font-bold' : 'text-slate-400'}">${last ? escapeHtml(formatTime(last.created_at)) : ''}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2 mt-0.5">
-                    <p class="text-xs truncate ${unread > 0 ? 'font-bold text-slate-950 dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(prev)}</p>
-                    ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0084FF] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unread}</span>` : ''}
+                    <p class="text-xs truncate ${unread > 0 ? 'font-bold text-black dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(prev)}</p>
+                    ${unread > 0 ? `<span class="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#0084FF] text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-sm">${unread}</span>` : ''}
                   </div>
                 </div>
               </button>
             `;
           }).join('');
+          conversationList.querySelectorAll('[data-found-dm]').forEach(b => b.addEventListener('click', () => {
+            searchQuery = '';
+            document.getElementById('chatSearchInput').value = '';
+            openOrCreateDM(b.dataset.foundDm);
+          }));
           conversationList.querySelectorAll('[data-room-id]').forEach(b => b.addEventListener('click', () => selectRoom(b.dataset.roomId, true)));
         }
 
@@ -1440,28 +1485,41 @@
       // Lightweight silent background sync (safety net for flaky mobile networks)
       async function syncActiveRoomSilent() {
         if (isDemo || !supa || !currentUser || document.visibilityState !== 'visible') return;
-        const room = getActiveRoom();
-        if (!room) return;
+        const roomIds = rooms.map(r => r.id).filter(Boolean);
+        if (roomIds.length === 0) return;
         try {
-          const { data: latest, error } = await supa
+          const { data: allLatest, error } = await supa
             .from('chat_messages')
             .select('*')
-            .eq('room_id', room.id)
+            .in('room_id', roomIds)
             .order('created_at', { ascending: true });
-          if (error || !latest) return;
+          if (error || !allLatest) return;
 
-          const prevJson = JSON.stringify((room.messages || []).map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
-          const nextJson = JSON.stringify(latest.map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
-          if (prevJson !== nextJson) {
-            const prevIds = new Set((room.messages || []).map(m => m.id));
-            const newFromOther = latest.filter(m => !prevIds.has(m.id) && m.sender_id !== currentUser.id);
-            room.messages = latest;
-            if (newFromOther.length > 0) {
-              playNotifSound();
-              markRoomMessagesSeen(room);
+          let anyChange = false;
+          for (const room of rooms) {
+            const latest = allLatest.filter(m => m.room_id === room.id);
+            const prevJson = JSON.stringify((room.messages || []).map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
+            const nextJson = JSON.stringify(latest.map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
+            if (prevJson !== nextJson) {
+              const prevIds = new Set((room.messages || []).map(m => m.id));
+              const newFromOther = latest.filter(m => !prevIds.has(m.id) && m.sender_id !== currentUser.id);
+              room.messages = latest;
+              anyChange = true;
+              if (newFromOther.length > 0) {
+                playNotifSound();
+                const lastNew = newFromOther[newFromOther.length - 1];
+                if (room.id === activeRoomId) {
+                  markRoomMessagesSeen(room);
+                } else {
+                  const preview = lastNew.media_type === 'image' ? 'Sent a photo' : (lastNew.media_type === 'voice' ? 'Sent a voice note' : lastNew.text);
+                  showBrowserNotif(lastNew.sender_name || 'Kache', preview, room.id);
+                  unreadMap[room.id] = latest.filter(m => m.sender_id !== currentUser.id && !m.seen_at).length;
+                  markRoomMessagesDelivered(room);
+                }
+              }
             }
-            renderApp();
           }
+          if (anyChange) renderApp();
         } catch (e) {}
       }
 
@@ -1496,16 +1554,16 @@
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
-          let profRes = await supa.from('profiles').select('id, display_name, email, is_hidden, avatar_url').order('created_at', { ascending: true });
-          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, is_hidden').order('created_at', { ascending: true });
+          let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
+          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, avatar_url').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
           if (profRes.error) throw profRes.error;
           profiles = profRes.data || [];
           const mine = profiles.find(p => p.id === currentUser.id);
           if (mine) {
             currentUser.display_name = mine.display_name;
+            currentUser.phone = mine.phone || '';
             currentUser.avatar_url = mine.avatar_url || null;
-            myHidden = !!mine.is_hidden;
           }
 
           const { data: memRows, error: mErr } = await supa.from('room_members').select('room_id').eq('user_id', currentUser.id);
@@ -1532,6 +1590,14 @@
           if (!activeRoomId || !rooms.some(r => r.id === activeRoomId)) {
             activeRoomId = rooms[0]?.id || null;
           }
+          // Compute real unread counts from unseen DB messages!
+          rooms.forEach(r => {
+            if (r.id === activeRoomId && document.visibilityState === 'visible') {
+              unreadMap[r.id] = 0;
+            } else {
+              unreadMap[r.id] = (r.messages || []).filter(m => m.sender_id !== currentUser.id && !m.seen_at).length;
+            }
+          });
           renderApp();
           startPresence();
           startGlobalMessagesChannel();
@@ -1700,8 +1766,8 @@
 
       function startDemo() {
         isDemo = true;
-        currentUser = { id: 'demo_hakim', display_name: 'Hakim', email: 'hakim@demo.local' };
-        profiles = [currentUser, { id: 'demo_abir', display_name: 'Abir', email: 'abir@demo.local' }];
+        currentUser = { id: 'demo_hakim', display_name: 'Hakim', email: 'hakim@demo.local', phone: '01700000001' };
+        profiles = [currentUser, { id: 'demo_abir', display_name: 'Abir', email: 'abir@demo.local', phone: '01700000002' }];
         rooms = [{
           id: 'r_abir', name: 'Abir', is_group: false, themeColor: '#0084FF', members: profiles,
           messages: [{ id: 'dm1', sender_id: 'demo_abir', sender_name: 'Abir', text: 'Tap message to react, reply, or delete!', created_at: new Date().toISOString(), reactions: ['❤️'] }],
@@ -1753,16 +1819,21 @@
         e.preventDefault();
         if (!supa) return showAuthError('Supabase SDK not loaded.');
         const name = document.getElementById('signupName').value.trim();
+        const rawPhone = document.getElementById('signupPhone').value.trim();
+        const phone = normalizePhone(rawPhone);
         const email = document.getElementById('signupEmail').value.trim();
         const password = document.getElementById('signupPassword').value;
+        if (phone.length < 8) { showAuthError('Please enter a valid mobile/WhatsApp number.'); return; }
         const btn = document.getElementById('btnSignupSubmit');
         btn.disabled = true; btn.textContent = 'Creating account...';
         try {
-          const { data, error } = await supa.auth.signUp({ email, password, options: { data: { display_name: name } } });
+          const { data, error } = await supa.auth.signUp({ email, password, options: { data: { display_name: name, phone } } });
           if (error) throw error;
           if (data.session) {
             isDemo = false;
-            currentUser = { id: data.user.id, email: data.user.email, display_name: name };
+            currentUser = { id: data.user.id, email: data.user.email, display_name: name, phone };
+            // Save normalized phone into profiles (ignores error if column not added yet)
+            await supa.from('profiles').update({ phone, display_name: name }).eq('id', data.user.id).catch(() => {});
             authScreen.classList.add('hidden'); appEl.classList.remove('hidden');
             await loadLiveWorkspace();
             showToast('Welcome to Kache!');
@@ -1855,6 +1926,30 @@
         renderApp();
         showToast('Profile photo removed');
       });
+      document.getElementById('btnDeleteAccount').addEventListener('click', () => {
+        document.getElementById('avatarModal').classList.add('hidden');
+        askConfirm('Delete your account permanently?', 'Your profile, photo, and chats will be deleted forever.', async () => {
+          if (!isDemo && supa && currentUser) {
+            try {
+              await supa.storage.from('chat-media').remove([`avatars/${currentUser.id}.jpg`]).catch(() => {});
+              await supa.from('chat_messages').delete().eq('sender_id', currentUser.id);
+              await supa.from('room_members').delete().eq('user_id', currentUser.id);
+              const { error: rpcErr } = await supa.rpc('delete_my_account');
+              if (rpcErr) {
+                await supa.from('profiles').delete().eq('id', currentUser.id);
+              }
+            } catch (e) {}
+            if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+            if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
+            if (broadcastChannel) { await broadcastChannel.unsubscribe(); broadcastChannel = null; }
+            if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
+            await supa.auth.signOut().catch(() => {});
+          }
+          currentUser = null; rooms = []; profiles = []; activeRoomId = null; isDemo = false; unreadMap = {};
+          appEl.classList.add('hidden'); authScreen.classList.remove('hidden');
+          showToast('Account permanently deleted');
+        });
+      });
 
       // Notification banner click
       document.getElementById('notifBanner').addEventListener('click', () => {
@@ -1922,16 +2017,6 @@
         } else {
           showToast('In-app & sound alerts enabled!');
         }
-      });
-
-      document.getElementById('btnToggleHidden').addEventListener('click', async () => {
-        myHidden = !myHidden;
-        updateHideButtonUI();
-        if (!isDemo && supa && currentUser) {
-          const { error } = await supa.from('profiles').update({ is_hidden: myHidden }).eq('id', currentUser.id);
-          if (error) { myHidden = !myHidden; updateHideButtonUI(); showToast('Run is_hidden SQL first'); return; }
-        }
-        showToast(myHidden ? 'Hidden Mode ON' : 'Profile Visible');
       });
 
       document.getElementById('btnThemeToggle').addEventListener('click', () => { darkMode = !darkMode; applyTheme(); });
@@ -2173,23 +2258,46 @@
       const panelDirect = document.getElementById('panelDirect');
       const formCreateGroup = document.getElementById('formCreateGroup');
 
-      function populateNewChatLists() {
-        const others = getVisibleFriends();
+      function renderDirectSearchResults(queryDigits = '') {
         const dl = document.getElementById('directFriendsList');
-        dl.innerHTML = others.length === 0
-          ? `<p class="text-sm text-slate-400 text-center py-6">No visible friends yet.</p>`
-          : others.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.email)}</p></div></button>`).join('');
+        const connected = getConnectedFriends();
+        if (queryDigits && queryDigits.length >= 8) {
+          const matches = profiles.filter(p => p.id !== currentUser?.id && phonesMatch(p.phone, queryDigits));
+          dl.innerHTML = matches.length === 0
+            ? `<p class="text-xs text-rose-500 text-center py-5">No user found with this mobile number.</p>`
+            : matches.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100 dark:bg-blue-500/15 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.phone || '')}</p></div><span class="text-xs font-bold text-[#0084FF]">Chat</span></button>`).join('');
+        } else {
+          dl.innerHTML = connected.length === 0
+            ? `<p class="text-xs text-slate-400 text-center py-5">Enter an exact mobile number above to find someone.</p>`
+            : `<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Connected Contacts</p>` + connected.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.phone || f.email || '')}</p></div></button>`).join('');
+        }
         dl.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => openOrCreateDM(b.dataset.dm)));
+      }
 
+      function populateNewChatLists() {
+        const phoneInput = document.getElementById('directPhoneSearch');
+        if (phoneInput) phoneInput.value = '';
+        renderDirectSearchResults('');
+
+        const connected = getConnectedFriends();
         const gl = document.getElementById('groupMembersSelect');
-        gl.innerHTML = others.length === 0
-          ? `<p class="text-xs text-slate-400 py-2">No other visible friends.</p>`
-          : others.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id), f.avatar_url)}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
+        gl.innerHTML = connected.length === 0
+          ? `<p class="text-xs text-slate-400 py-2">Connect with friends by mobile number first.</p>`
+          : connected.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id), f.avatar_url)}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
         const cbs = [...gl.querySelectorAll('input[name="gMem"]')];
         const upd = () => document.getElementById('groupSelectCount').textContent = `${cbs.filter(c => c.checked).length} selected`;
         cbs.forEach(cb => cb.addEventListener('change', upd));
         upd();
       }
+
+      document.getElementById('btnFindByPhone').addEventListener('click', () => {
+        const q = normalizePhone(document.getElementById('directPhoneSearch').value);
+        if (q.length < 8) { showToast('Enter at least 8 digits of mobile number'); return; }
+        renderDirectSearchResults(q);
+      });
+      document.getElementById('directPhoneSearch').addEventListener('input', e => {
+        renderDirectSearchResults(normalizePhone(e.target.value));
+      });
 
       document.getElementById('btnNewChat').addEventListener('click', () => {
         populateNewChatLists();
