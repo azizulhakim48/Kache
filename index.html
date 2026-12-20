@@ -131,6 +131,10 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnToggleHidden" title="Privacy: Hide or Show your profile to others" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+            <svg id="iconEyeOpen" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="iconEyeOff" class="w-[18px] h-[18px] hidden text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
           <button id="btnThemeToggle" title="Toggle Dark/Light Mode" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
             <svg id="iconMoon" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="iconSun" class="w-[18px] h-[18px] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -361,6 +365,9 @@
       let inChatSearch = '';
       let replyTarget = null;
       let activeChannel = null;
+      let presenceChannel = null;
+      let onlineUserIds = new Set();
+      let myHidden = false;
       let mediaRecorder = null;
       let audioChunks = [];
       let voiceInterval = null;
@@ -515,15 +522,63 @@
         return other ? other.display_name : room.name;
       }
 
-      function renderAvatar(name, isGroup, size = 'w-11 h-11', textSize = 'text-sm') {
+      function renderAvatar(name, isGroup, size = 'w-11 h-11', textSize = 'text-sm', isOnline = false) {
         return `
           <div class="relative shrink-0 ${size}">
             <div class="${size} rounded-full bg-gradient-to-br ${gradFor(name)} flex items-center justify-center text-white font-semibold ${textSize} shadow-sm select-none">
               ${isGroup ? `<svg class="w-1/2 h-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` : escapeHtml(initials(name))}
             </div>
-            <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+            ${isOnline ? `<span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>` : ''}
           </div>
         `;
+      }
+
+      function isUserOnline(uid) {
+        if (!uid) return false;
+        if (isDemo) return true;
+        return onlineUserIds.has(uid);
+      }
+
+      function getVisibleFriends() {
+        return profiles.filter(p => {
+          if (p.id === currentUser?.id) return false;
+          // If the user enabled Hide Profile (Ghost mode), only show them if we already share a room
+          if (p.is_hidden) {
+            const alreadyChatting = rooms.some(r => (r.members || []).some(m => m.id === p.id));
+            return alreadyChatting;
+          }
+          return true;
+        });
+      }
+
+      function updateHideButtonUI() {
+        const eyeOpen = document.getElementById('iconEyeOpen');
+        const eyeOff = document.getElementById('iconEyeOff');
+        const btn = document.getElementById('btnToggleHidden');
+        if (!eyeOpen || !eyeOff || !btn) return;
+        eyeOpen.classList.toggle('hidden', myHidden);
+        eyeOff.classList.toggle('hidden', !myHidden);
+        btn.title = myHidden ? 'Profile Hidden (Only existing chats see you)' : 'Profile Visible (Tap to hide from others)';
+      }
+
+      async function startPresence() {
+        if (isDemo || !supa || !currentUser) return;
+        try {
+          if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; }
+          presenceChannel = supa.channel('kache_online_presence', {
+            config: { presence: { key: currentUser.id } }
+          });
+          presenceChannel.on('presence', { event: 'sync' }, () => {
+            const stateMap = presenceChannel.presenceState();
+            onlineUserIds = new Set(Object.keys(stateMap || {}));
+            renderApp();
+          });
+          presenceChannel.subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              await presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() });
+            }
+          });
+        } catch (e) {}
       }
 
       function renderApp() {
@@ -535,13 +590,14 @@
           ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
           : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
 
-        // Friends quick row
-        const others = profiles.filter(p => p.id !== currentUser?.id);
+        updateHideButtonUI();
+        // Friends quick row (respects Hide Profile + real live Online dot)
+        const others = getVisibleFriends();
         friendsRow.innerHTML = others.length === 0
-          ? `<span class="text-xs text-slate-400 py-1">Invite friends to sign up!</span>`
+          ? `<span class="text-xs text-slate-400 py-1">No visible friends yet</span>`
           : others.map(f => `
             <button data-start-dm="${f.id}" class="flex flex-col items-center gap-1 shrink-0 w-14 group">
-              ${renderAvatar(f.display_name, false, 'w-11 h-11', 'text-sm')}
+              ${renderAvatar(f.display_name, false, 'w-11 h-11', 'text-sm', isUserOnline(f.id))}
               <span class="text-[11px] text-slate-600 dark:text-slate-300 truncate w-full text-center">${escapeHtml(f.display_name.split(' ')[0])}</span>
             </button>
           `).join('');
@@ -574,7 +630,7 @@
             const active = r.id === activeRoomId;
             return `
               <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'}">
-                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm')}
+                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', r.is_group ? (r.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id)) : isUserOnline((r.members || []).find(m => m.id !== currentUser.id)?.id))}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm font-semibold truncate">${escapeHtml(name)}</span>
@@ -602,11 +658,15 @@
 
         const rName = displayRoomName(room);
         const accent = room.themeColor || '#0084FF';
-        headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm');
+        const otherMem = !room.is_group ? (room.members || []).find(m => m.id !== currentUser.id) : null;
+        const headerOnline = room.is_group
+          ? (room.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
+          : isUserOnline(otherMem?.id);
+        headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline);
         headerTitle.textContent = rName;
         headerStatus.textContent = room.is_group
-          ? `${(room.members || []).length} members • Private group`
-          : 'Private 1-to-1 encrypted-access room';
+          ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
+          : (headerOnline ? 'Active now' : 'Offline');
         ['btnSearchInChat','btnToggleInfo','btnAttachImage','btnVoiceNote','btnSendOrLike'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.color = accent;
@@ -744,11 +804,15 @@
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
-          const { data: profData, error: pErr } = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
+          let profRes = await supa.from('profiles').select('id, display_name, email, is_hidden').order('created_at', { ascending: true });
+          if (profRes.error) {
+            profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
+          }
+          const { data: profData, error: pErr } = profRes;
           if (pErr) throw pErr;
           profiles = profData || [];
           const mine = profiles.find(p => p.id === currentUser.id);
-          if (mine) currentUser.display_name = mine.display_name;
+          if (mine) { currentUser.display_name = mine.display_name; myHidden = !!mine.is_hidden; }
 
           const { data: memRows, error: mErr } = await supa.from('room_members').select('room_id').eq('user_id', currentUser.id);
           if (mErr) throw mErr;
@@ -775,6 +839,7 @@
             activeRoomId = rooms[0]?.id || null;
           }
           renderApp();
+          startPresence();
           if (activeRoomId) await selectRoom(activeRoomId, false);
         } catch (err) {
           showToast('Database setup missing: Run SQL first! (' + (err.message || '') + ')');
@@ -791,6 +856,7 @@
         if (!isDemo && supa) {
           try {
             if (activeChannel) { await activeChannel.unsubscribe(); activeChannel = null; }
+        if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
             const { data } = await supa
               .from('chat_messages')
               .select('*')
@@ -1048,6 +1114,20 @@
       });
 
       // UI Events
+      document.getElementById('btnToggleHidden').addEventListener('click', async () => {
+        myHidden = !myHidden;
+        updateHideButtonUI();
+        if (!isDemo && supa && currentUser) {
+          const { error } = await supa.from('profiles').update({ is_hidden: myHidden }).eq('id', currentUser.id);
+          if (error) {
+            myHidden = !myHidden;
+            updateHideButtonUI();
+            showToast('Run the is_hidden SQL in Supabase first!');
+            return;
+          }
+        }
+        showToast(myHidden ? 'Hidden Mode ON: Others cannot discover your ID' : 'Profile Visible to friends');
+      });
       document.getElementById('btnThemeToggle').addEventListener('click', () => { darkMode = !darkMode; applyTheme(); });
       document.getElementById('chatSearchInput').addEventListener('input', e => { searchQuery = e.target.value; renderApp(); });
       document.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => {
@@ -1190,7 +1270,7 @@
       const formCreateGroup = document.getElementById('formCreateGroup');
 
       function populateNewChatLists() {
-        const others = profiles.filter(p => p.id !== currentUser?.id);
+        const others = getVisibleFriends();
         const dl = document.getElementById('directFriendsList');
         dl.innerHTML = others.length === 0
           ? `<p class="text-sm text-slate-400 text-center py-6">No friends registered yet. Share your app link so they can sign up!</p>`
