@@ -48,14 +48,22 @@
     .msg-in { animation: msgIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .fade-in { animation: fadeIn 0.18s ease-out; }
+
+    /* Show actions on hover (desktop) OR when tapped (mobile) */
     .msg-row .msg-actions { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
-    .msg-row:hover .msg-actions, .msg-row:focus-within .msg-actions { opacity: 1; pointer-events: auto; }
+    .msg-row:hover .msg-actions,
+    .msg-row:focus-within .msg-actions,
+    .msg-row.actions-open .msg-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     @media (max-width: 767px) { .mobile-hidden { display: none !important; } }
   </style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- ==================== AUTH SCREEN (LOGIN / SIGN UP) ==================== -->
+  <!-- ==================== AUTH SCREEN ==================== -->
   <div id="authScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-7 sm:p-8 fade-in">
       <div class="flex flex-col items-center text-center mb-6">
@@ -68,7 +76,6 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private Messenger • <span class="font-semibold text-[#0084FF]">Built by Hakim</span></p>
       </div>
 
-      <!-- Tabs -->
       <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-5">
         <button id="authTabLogin" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition">Log In</button>
         <button id="authTabSignup" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 transition">Sign Up</button>
@@ -77,7 +84,6 @@
       <p id="authError" class="hidden mb-4 text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5"></p>
       <p id="authSuccess" class="hidden mb-4 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 rounded-xl px-3.5 py-2.5"></p>
 
-      <!-- Login Form -->
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
@@ -90,7 +96,6 @@
         <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition">Log In to Kache</button>
       </form>
 
-      <!-- Signup Form -->
       <form id="signupForm" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Your Name</label>
@@ -130,8 +135,8 @@
             <p id="mySubtitle" class="text-[10px] font-semibold text-[#0084FF] dark:text-blue-400 mt-0.5 truncate">Built by Hakim</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnToggleHidden" title="Privacy: Hide or Show your profile to others" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnToggleHidden" title="Privacy: Hide or Show profile" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
             <svg id="iconEyeOpen" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             <svg id="iconEyeOff" class="w-[18px] h-[18px] hidden text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
@@ -163,7 +168,12 @@
           <button data-filter="direct" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Direct</button>
           <button data-filter="groups" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Groups</button>
         </div>
-        <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Private</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btnNotifToggle" title="Enable Notifications & Sound" class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-[#0084FF] transition">
+            <svg id="iconBellOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Private</span>
+        </div>
       </div>
 
       <!-- Friends Row -->
@@ -215,7 +225,7 @@
       </div>
 
       <!-- Messages -->
-      <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-1.5 bg-white dark:bg-slate-900"></div>
+      <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 bg-white dark:bg-slate-900"></div>
 
       <!-- Reply Preview -->
       <div id="replyBar" class="hidden px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
@@ -226,6 +236,21 @@
         <button id="btnCancelReply" class="w-7 h-7 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+      </div>
+
+      <!-- Photo Preview Bar -->
+      <div id="photoPreviewBar" class="hidden px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <img id="photoPreviewThumb" src="" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm" />
+            <button id="btnCancelPhoto" type="button" title="Remove photo" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center shadow hover:bg-rose-600 transition">×</button>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Photo ready to send</p>
+            <p id="photoPreviewMeta" class="text-[11px] text-slate-400 truncate">Auto-compressed • auto-deletes in 24h</p>
+          </div>
+        </div>
+        <button id="btnSendPhotoNow" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#0084FF] hover:bg-blue-600 shrink-0 transition">Send</button>
       </div>
 
       <!-- Voice Recording -->
@@ -301,13 +326,11 @@
         <button id="tabGroup" class="pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500">Create Group</button>
       </div>
 
-      <!-- Direct DM List -->
       <div id="panelDirect" class="p-5">
         <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Only you and the selected friend can read this private chat.</p>
         <div id="directFriendsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
       </div>
 
-      <!-- Create Group Form -->
       <form id="formCreateGroup" class="hidden p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Group Name</label>
@@ -333,6 +356,18 @@
     <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-[88vh] rounded-xl shadow-2xl object-contain" />
   </div>
 
+  <!-- CONFIRM DELETE MODAL (in-page, sandbox-safe) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-xs border border-slate-200 dark:border-slate-800 p-5 text-center">
+      <h4 id="confirmTitle" class="text-base font-bold mb-1">Delete Chat?</h4>
+      <p id="confirmDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-5">This will remove the conversation and messages.</p>
+      <div class="flex gap-2">
+        <button id="btnConfirmCancel" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button id="btnConfirmYes" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-full text-xs font-medium shadow-lg fade-in"></div>
 
@@ -340,8 +375,8 @@
     (function () {
       const SUPABASE_URL = 'https://zxicnkocwvtvzeloolig.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_emq4mFWf4ehLEhBqkWv5og_aAKVbk_t';
-      const MAX_USERS = 10;
       const STORAGE_THEME_KEY = 'kache_theme_v3';
+      const MEDIA_TTL_MS = 24 * 60 * 60 * 1000;
 
       const THEMES = ['#0084FF', '#7B2CBF', '#E11D48', '#059669', '#D97706'];
       const EMOJIS = ['😀','😂','🤣','😊','😍','🥰','😎','🤔','😮','😢','😭','🥳','👍','❤️','🔥','✨','🎉','🙏','💯','☕','🍕','📷','🎤','🇧🇩'];
@@ -356,20 +391,27 @@
       try { darkMode = localStorage.getItem(STORAGE_THEME_KEY) === 'dark'; } catch (e) {}
 
       let isDemo = false;
-      let currentUser = null; // { id, display_name, email }
-      let profiles = []; // all registered users (max 10)
-      let rooms = []; // rooms user belongs to: { id, name, is_group, members, themeColor, messages, muted }
+      let currentUser = null;
+      let profiles = [];
+      let rooms = [];
       let activeRoomId = null;
       let filterMode = 'all';
       let searchQuery = '';
       let inChatSearch = '';
       let replyTarget = null;
-      let activeChannel = null;
+      let openActionMsgId = null;
+      let globalChannel = null;
       let presenceChannel = null;
       let onlineUserIds = new Set();
       let myHidden = false;
+      let unreadMap = {}; // roomId -> unread count
+      let confirmAction = null;
+      let pendingPhoto = null; // { blob, dataUrl, ext, contentType }
       let mediaRecorder = null;
+      let mediaStream = null;
       let audioChunks = [];
+      let recordedMimeType = 'audio/webm';
+      let recordedExt = 'webm';
       let voiceInterval = null;
       let voiceSeconds = 0;
       let playingAudioId = null;
@@ -377,7 +419,39 @@
       let playTimeout = null;
       let toastTimer = null;
 
-      // Helper fns
+      // Audio ping chime (no external file needed!)
+      function playNotifSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.26);
+        } catch (e) {}
+      }
+
+      function showBrowserNotif(title, body) {
+        try {
+          if (!('Notification' in window) || Notification.permission !== 'granted') return;
+          if (document.visibilityState === 'visible') return;
+          new Notification(title, { body, tag: 'kache-msg' });
+        } catch (e) {}
+      }
+
+      function updateDocumentTitle() {
+        const totalUnread = Object.values(unreadMap).reduce((a, b) => a + b, 0);
+        document.title = totalUnread > 0 ? `(${totalUnread}) Kache — Built by Hakim` : 'Kache — Built by Hakim';
+      }
+
       function escapeHtml(s) {
         const d = document.createElement('div');
         d.textContent = s || '';
@@ -401,15 +475,12 @@
         for (let i = 0; i < (str || '').length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
         return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
       }
-      const MEDIA_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-
       function isMediaExpired(msg) {
         if (!msg || !msg.media_type || !msg.created_at) return false;
         const ts = new Date(msg.created_at).getTime();
         if (isNaN(ts)) return false;
         return (Date.now() - ts) >= MEDIA_TTL_MS;
       }
-
       async function compressImageFile(file, maxDim = 1080, quality = 0.72) {
         return new Promise((resolve) => {
           const img = new Image();
@@ -423,8 +494,7 @@
               }
               const canvas = document.createElement('canvas');
               canvas.width = w; canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
               canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', quality);
             };
             img.onerror = () => resolve(file);
@@ -434,37 +504,37 @@
           reader.readAsDataURL(file);
         });
       }
-
       function extractStoragePath(url) {
         if (!url || typeof url !== 'string') return null;
         const marker = '/storage/v1/object/public/chat-media/';
         const idx = url.indexOf(marker);
-        if (idx === -1) return null;
-        return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+        return idx === -1 ? null : decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
       }
-
       async function cleanupExpiredMedia(room) {
         if (isDemo || !supa || !room || !room.messages) return;
         const expired = room.messages.filter(m => m.media_url && isMediaExpired(m));
         if (expired.length === 0) return;
         const paths = expired.map(m => extractStoragePath(m.media_url)).filter(Boolean);
         try {
-          if (paths.length > 0) {
-            await supa.storage.from('chat-media').remove(paths);
-          }
+          if (paths.length > 0) await supa.storage.from('chat-media').remove(paths);
           for (const m of expired) {
-            await supa.from('chat_messages').update({ media_url: null, text: (m.text || '') || (m.media_type === 'image' ? 'Photo expired (auto-deleted after 24h)' : 'Voice expired (auto-deleted after 24h)') }).eq('id', m.id);
+            await supa.from('chat_messages').update({ media_url: null, text: (m.text || '') || (m.media_type === 'image' ? 'Photo expired' : 'Voice expired') }).eq('id', m.id);
             m.media_url = null;
           }
         } catch (e) {}
       }
-
       function showToast(msg) {
         const t = document.getElementById('toast');
         t.textContent = msg;
         t.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+        toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+      function askConfirm(title, desc, onYes) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc;
+        confirmAction = onYes;
+        document.getElementById('confirmModal').classList.remove('hidden');
       }
       function applyTheme() {
         document.documentElement.classList.toggle('dark', darkMode);
@@ -496,30 +566,64 @@
       const iconSend = document.getElementById('iconSend');
       const replyBar = document.getElementById('replyBar');
       const emojiPicker = document.getElementById('emojiPicker');
+      const photoPreviewBar = document.getElementById('photoPreviewBar');
+      const photoPreviewThumb = document.getElementById('photoPreviewThumb');
+      const photoPreviewMeta = document.getElementById('photoPreviewMeta');
       const voiceBar = document.getElementById('voiceBar');
       const voiceTimer = document.getElementById('voiceTimer');
       const composerBar = document.getElementById('composerBar');
 
-      function showAuthError(msg) {
-        authError.textContent = msg;
-        authError.classList.remove('hidden');
-        authSuccess.classList.add('hidden');
-      }
-      function showAuthSuccess(msg) {
-        authSuccess.textContent = msg;
-        authSuccess.classList.remove('hidden');
-        authError.classList.add('hidden');
-      }
+      function showAuthError(msg) { authError.textContent = msg; authError.classList.remove('hidden'); authSuccess.classList.add('hidden'); }
+      function showAuthSuccess(msg) { authSuccess.textContent = msg; authSuccess.classList.remove('hidden'); authError.classList.add('hidden'); }
 
-      function getActiveRoom() {
-        return rooms.find(r => r.id === activeRoomId) || null;
-      }
-
+      function getActiveRoom() { return rooms.find(r => r.id === activeRoomId) || null; }
       function displayRoomName(room) {
         if (!room) return 'Kache';
         if (room.is_group) return room.name;
         const other = (room.members || []).find(m => m.id !== currentUser.id);
         return other ? other.display_name : room.name;
+      }
+      function isUserOnline(uid) {
+        if (!uid) return false;
+        if (isDemo) return true;
+        return onlineUserIds.has(uid);
+      }
+      function getVisibleFriends() {
+        return profiles.filter(p => {
+          if (p.id === currentUser?.id) return false;
+          if (p.is_hidden) return rooms.some(r => (r.members || []).some(m => m.id === p.id));
+          return true;
+        });
+      }
+      function updateHideButtonUI() {
+        document.getElementById('iconEyeOpen').classList.toggle('hidden', myHidden);
+        document.getElementById('iconEyeOff').classList.toggle('hidden', !myHidden);
+        document.getElementById('btnToggleHidden').title = myHidden ? 'Profile Hidden' : 'Profile Visible (Tap to hide)';
+      }
+
+      // Deduplicate 1-to-1 DMs so same friend never appears twice!
+      function dedupeRooms(rawRooms) {
+        const dmByFriend = new Map();
+        const result = [];
+        for (const r of rawRooms) {
+          if (r.is_group) { result.push(r); continue; }
+          const other = (r.members || []).find(m => m.id !== currentUser?.id);
+          if (!other) { result.push(r); continue; }
+          const prev = dmByFriend.get(other.id);
+          if (!prev) {
+            dmByFriend.set(other.id, r);
+          } else {
+            // Keep the room that has more messages or newer activity
+            const prevCount = (prev.messages || []).length;
+            const curCount = (r.messages || []).length;
+            const prevLast = prev.messages?.[prevCount - 1]?.created_at || prev.created_at || '';
+            const curLast = r.messages?.[curCount - 1]?.created_at || r.created_at || '';
+            if (curCount > prevCount || (curCount === prevCount && curLast > prevLast)) {
+              dmByFriend.set(other.id, r);
+            }
+          }
+        }
+        return [...result, ...dmByFriend.values()];
       }
 
       function renderAvatar(name, isGroup, size = 'w-11 h-11', textSize = 'text-sm', isOnline = false) {
@@ -533,65 +637,14 @@
         `;
       }
 
-      function isUserOnline(uid) {
-        if (!uid) return false;
-        if (isDemo) return true;
-        return onlineUserIds.has(uid);
-      }
-
-      function getVisibleFriends() {
-        return profiles.filter(p => {
-          if (p.id === currentUser?.id) return false;
-          // If the user enabled Hide Profile (Ghost mode), only show them if we already share a room
-          if (p.is_hidden) {
-            const alreadyChatting = rooms.some(r => (r.members || []).some(m => m.id === p.id));
-            return alreadyChatting;
-          }
-          return true;
-        });
-      }
-
-      function updateHideButtonUI() {
-        const eyeOpen = document.getElementById('iconEyeOpen');
-        const eyeOff = document.getElementById('iconEyeOff');
-        const btn = document.getElementById('btnToggleHidden');
-        if (!eyeOpen || !eyeOff || !btn) return;
-        eyeOpen.classList.toggle('hidden', myHidden);
-        eyeOff.classList.toggle('hidden', !myHidden);
-        btn.title = myHidden ? 'Profile Hidden (Only existing chats see you)' : 'Profile Visible (Tap to hide from others)';
-      }
-
-      async function startPresence() {
-        if (isDemo || !supa || !currentUser) return;
-        try {
-          if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; }
-          presenceChannel = supa.channel('kache_online_presence', {
-            config: { presence: { key: currentUser.id } }
-          });
-          presenceChannel.on('presence', { event: 'sync' }, () => {
-            const stateMap = presenceChannel.presenceState();
-            onlineUserIds = new Set(Object.keys(stateMap || {}));
-            renderApp();
-          });
-          presenceChannel.subscribe(async (status) => {
-            if (status === 'SUBSCRIBED') {
-              await presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() });
-            }
-          });
-        } catch (e) {}
-      }
-
       function renderApp() {
         applyTheme();
+        updateHideButtonUI();
+        updateDocumentTitle();
         myTopAvatar.textContent = initials(currentUser?.display_name || 'H');
         mySubtitle.textContent = `${currentUser?.display_name || 'Hakim'} • Built by Hakim`;
-        modeBadge.textContent = isDemo ? 'Demo' : `Live (${profiles.length} users)`;
-        modeBadge.className = isDemo
-          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
-          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+        modeBadge.textContent = isDemo ? 'Demo' : `Live (${profiles.length})`;
 
-        updateHideButtonUI();
-        // Friends quick row (respects Hide Profile + real live Online dot)
         const others = getVisibleFriends();
         friendsRow.innerHTML = others.length === 0
           ? `<span class="text-xs text-slate-400 py-1">No visible friends yet</span>`
@@ -601,24 +654,29 @@
               <span class="text-[11px] text-slate-600 dark:text-slate-300 truncate w-full text-center">${escapeHtml(f.display_name.split(' ')[0])}</span>
             </button>
           `).join('');
-        friendsRow.querySelectorAll('[data-start-dm]').forEach(b => {
-          b.addEventListener('click', () => openOrCreateDM(b.dataset.startDm));
-        });
+        friendsRow.querySelectorAll('[data-start-dm]').forEach(b => b.addEventListener('click', () => openOrCreateDM(b.dataset.startDm)));
 
-        // Filtered rooms
         const q = searchQuery.trim().toLowerCase();
-        const filtered = rooms.filter(r => {
-          if (filterMode === 'direct' && r.is_group) return false;
-          if (filterMode === 'groups' && !r.is_group) return false;
-          if (!q) return true;
-          return displayRoomName(r).toLowerCase().includes(q);
-        });
+        const uniqueRooms = dedupeRooms(rooms);
+        const filtered = uniqueRooms
+          .filter(r => {
+            if (filterMode === 'direct' && r.is_group) return false;
+            if (filterMode === 'groups' && !r.is_group) return false;
+            if (!q) return true;
+            return displayRoomName(r).toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            const ta = a.messages?.[a.messages.length - 1]?.created_at || a.created_at || '';
+            const tb = b.messages?.[b.messages.length - 1]?.created_at || b.created_at || '';
+            return tb.localeCompare(ta);
+          });
 
         if (filtered.length === 0) {
-          conversationList.innerHTML = `<div class="text-center py-10 px-4 text-sm text-slate-400">No chats yet. Tap the edit button or a friend above to start!</div>`;
+          conversationList.innerHTML = `<div class="text-center py-10 px-4 text-sm text-slate-400">No chats yet. Tap a friend above!</div>`;
         } else {
           conversationList.innerHTML = filtered.map(r => {
             const name = displayRoomName(r);
+            const unread = unreadMap[r.id] || 0;
             const last = (r.messages || [])[r.messages.length - 1];
             let prev = r.is_group ? 'Group created' : 'Private chat';
             if (last) {
@@ -628,30 +686,35 @@
               else prev = `${pfx}${last.text || ''}`;
             }
             const active = r.id === activeRoomId;
+            const isOnline = r.is_group
+              ? (r.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
+              : isUserOnline((r.members || []).find(m => m.id !== currentUser.id)?.id);
+
             return `
               <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'}">
-                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', r.is_group ? (r.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id)) : isUserOnline((r.members || []).find(m => m.id !== currentUser.id)?.id))}
+                ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', isOnline)}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-semibold truncate">${escapeHtml(name)}</span>
-                    <span class="text-[11px] text-slate-400 shrink-0">${last ? escapeHtml(formatTime(last.created_at)) : ''}</span>
+                    <span class="text-sm truncate ${unread > 0 ? 'font-bold text-slate-950 dark:text-white' : 'font-semibold text-slate-800 dark:text-slate-100'}">${escapeHtml(name)}</span>
+                    <span class="text-[11px] shrink-0 ${unread > 0 ? 'text-[#0084FF] font-bold' : 'text-slate-400'}">${last ? escapeHtml(formatTime(last.created_at)) : ''}</span>
                   </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(prev)}</p>
+                  <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <p class="text-xs truncate ${unread > 0 ? 'font-bold text-slate-950 dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(prev)}</p>
+                    ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0084FF] text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unread}</span>` : ''}
+                  </div>
                 </div>
               </button>
             `;
           }).join('');
-          conversationList.querySelectorAll('[data-room-id]').forEach(b => {
-            b.addEventListener('click', () => selectRoom(b.dataset.roomId, true));
-          });
+          conversationList.querySelectorAll('[data-room-id]').forEach(b => b.addEventListener('click', () => selectRoom(b.dataset.roomId, true)));
         }
 
         const room = getActiveRoom();
         if (!room) {
           headerAvatar.innerHTML = '';
           headerTitle.textContent = 'Welcome to Kache';
-          headerStatus.textContent = 'Pick a friend or create a group to chat privately';
-          messagesContainer.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 text-slate-400"><p class="text-sm font-medium">Your 1-to-1 chats are completely private.</p><p class="text-xs mt-1">Only members inside a chat can see its messages.</p></div>`;
+          headerStatus.textContent = 'Pick a friend or create a group';
+          messagesContainer.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 text-slate-400"><p class="text-sm font-medium">Your 1-to-1 chats are completely private.</p></div>`;
           infoContent.innerHTML = '';
           return;
         }
@@ -662,11 +725,14 @@
         const headerOnline = room.is_group
           ? (room.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
           : isUserOnline(otherMem?.id);
+
         headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline);
         headerTitle.textContent = rName;
         headerStatus.textContent = room.is_group
           ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
           : (headerOnline ? 'Active now' : 'Offline');
+        headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
+
         ['btnSearchInChat','btnToggleInfo','btnAttachImage','btnVoiceNote','btnSendOrLike'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.color = accent;
@@ -680,7 +746,7 @@
         const term = inChatSearch.trim().toLowerCase();
         let matchCount = 0;
         const accent = room.themeColor || '#0084FF';
-        const banner = `<div class="flex justify-center my-3"><span class="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">${room.is_group ? 'Private Group • Photos & voice auto-delete in 24h' : 'Private 1-to-1 • Photos & voice auto-delete in 24h'}</span></div>`;
+        const banner = `<div class="flex justify-center my-3"><span class="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">${room.is_group ? 'Private Group • Media auto-deletes in 24h' : 'Private 1-to-1 • Tap message to react or delete'}</span></div>`;
 
         if (!room.messages || room.messages.length === 0) {
           messagesContainer.innerHTML = banner + `<div class="text-center py-12 text-sm text-slate-400">No messages yet. Say hi! 👋</div>`;
@@ -698,7 +764,14 @@
           if (m.media_type === 'image' && (!m.media_url || isMediaExpired(m))) {
             body = `<div class="px-3.5 py-2 rounded-2xl text-xs italic bg-slate-100 dark:bg-slate-800 text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">Photo auto-deleted after 24h</div>`;
           } else if (m.media_type === 'image' && m.media_url) {
-            body = `<img data-lb="${escapeHtml(m.media_url)}" src="${escapeHtml(m.media_url)}" class="max-w-[240px] sm:max-w-[280px] rounded-2xl cursor-pointer shadow-sm" />`;
+            body = `
+              <div class="flex flex-col gap-1">
+                <div class="relative overflow-hidden rounded-2xl shadow-sm bg-slate-100 dark:bg-slate-800">
+                  <img data-lb="${escapeHtml(m.media_url)}" data-chat-img="1" src="${escapeHtml(m.media_url)}" alt="Photo" loading="lazy" class="block max-w-[240px] sm:max-w-[280px] max-h-[320px] object-cover rounded-2xl cursor-pointer" />
+                  <div class="img-fallback hidden px-3.5 py-3 text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-dashed border-rose-300 dark:border-rose-800 rounded-2xl">Photo could not load. Turn ON Public bucket for chat-media in Supabase.</div>
+                </div>
+                ${renderedText ? `<div data-bubble="${m.id}" class="cursor-pointer px-3 py-1.5 rounded-2xl text-[13px] leading-snug break-words ${isMe ? 'text-white rounded-br-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-md'}" style="${isMe ? `background-color:${accent};` : ''}">${renderedText}</div>` : ''}
+              </div>`;
           } else if (m.media_type === 'voice' && (!m.media_url || isMediaExpired(m))) {
             body = `<div class="px-3.5 py-2 rounded-2xl text-xs italic bg-slate-100 dark:bg-slate-800 text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">Voice note auto-deleted after 24h</div>`;
           } else if (m.media_type === 'voice') {
@@ -713,42 +786,78 @@
                 <span class="text-xs font-mono ml-1">${escapeHtml(m.audio_duration || '0:02')}</span>
               </button>`;
           } else {
-            body = `<div class="px-3.5 py-2 rounded-2xl text-[14px] leading-relaxed break-words shadow-xs ${isMe ? 'text-white rounded-br-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-md'}" style="${isMe ? `background-color:${accent};` : ''}">${renderedText}</div>`;
+            body = `<div data-bubble="${m.id}" class="cursor-pointer px-3.5 py-2 rounded-2xl text-[14px] leading-relaxed break-words shadow-xs ${isMe ? 'text-white rounded-br-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-md'}" style="${isMe ? `background-color:${accent};` : ''}">${renderedText}</div>`;
           }
 
-          const reacts = [...new Set(m.reactions || [])];
-          const reactHtml = reacts.length ? `<div class="flex -mt-2 ${isMe ? 'justify-end mr-1' : 'justify-start ml-1'}"><span class="px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] shadow-sm">${reacts.join('')}</span></div>` : '';
-          const actions = `<div class="msg-actions flex items-center gap-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full px-1.5 py-0.5 shadow-sm shrink-0">${QUICK_REACTS.map(e => `<button data-rm="${m.id}" data-re="${e}" class="text-xs hover:scale-125 transition px-0.5">${e}</button>`).join('')}<button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0084FF]" title="Reply"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></button></div>`;
+          const reactsList = Array.isArray(m.reactions) ? m.reactions : [];
+          const uniqueReacts = [...new Set(reactsList)];
+          const reactHtml = uniqueReacts.length ? `<div class="flex -mt-2 ${isMe ? 'justify-end mr-1' : 'justify-start ml-1'} relative z-10"><span class="px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] shadow-sm">${uniqueReacts.join('')}${reactsList.length > 1 ? ` <span class="text-[10px] opacity-75">${reactsList.length}</span>` : ''}</span></div>` : '';
 
+          const actions = `
+            <div class="msg-actions flex items-center gap-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full px-1.5 py-0.5 shadow-md shrink-0 z-20">
+              ${QUICK_REACTS.map(e => `<button data-rm="${m.id}" data-re="${e}" class="text-xs hover:scale-125 transition px-0.5" title="React ${e}">${e}</button>`).join('')}
+              <span class="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
+              <button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0084FF]" title="Reply">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+              </button>
+              ${isMe ? `<button data-dm-del="${m.id}" class="p-0.5 text-slate-500 hover:text-rose-500" title="Delete message">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>` : ''}
+            </div>`;
+
+          const otherOnline = !isMe && isUserOnline(m.sender_id);
           return `
-            <div class="msg-row flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} msg-in">
-              ${!isMe ? renderAvatar(m.sender_name || 'F', false, 'w-7 h-7', 'text-[10px]') : actions}
+            <div class="msg-row ${openActionMsgId === m.id ? 'actions-open' : ''} flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} msg-in">
+              ${!isMe ? renderAvatar(m.sender_name || 'F', false, 'w-7 h-7', 'text-[10px]', otherOnline) : ''}
+              ${isMe ? actions : ''}
               <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]">
                 ${room.is_group && !isMe ? `<span class="text-[11px] text-slate-400 ml-1 mb-0.5">${escapeHtml(m.sender_name)}</span>` : ''}
                 ${body}
                 ${reactHtml}
                 <span class="text-[10px] text-slate-400 mt-0.5 px-1">${escapeHtml(formatTime(m.created_at))}</span>
               </div>
-              ${isMe ? '' : actions}
+              ${!isMe ? actions : ''}
             </div>`;
         }).join('');
 
         messagesContainer.innerHTML = banner + html;
         document.getElementById('inChatSearchCount').textContent = term ? `${matchCount} match` : '';
 
+        // Tap bubble on mobile to show/hide React/Reply/Delete bar
+        messagesContainer.querySelectorAll('[data-bubble]').forEach(el => el.addEventListener('click', () => {
+          openActionMsgId = openActionMsgId === el.dataset.bubble ? null : el.dataset.bubble;
+          renderMessages(room);
+        }));
+
         messagesContainer.querySelectorAll('[data-lb]').forEach(el => el.addEventListener('click', () => {
           document.getElementById('lightboxImg').src = el.dataset.lb;
           document.getElementById('lightboxModal').classList.remove('hidden');
         }));
+        messagesContainer.querySelectorAll('[data-chat-img]').forEach(img => {
+          img.addEventListener('error', () => {
+            img.classList.add('hidden');
+            const fb = img.parentElement && img.parentElement.querySelector('.img-fallback');
+            if (fb) fb.classList.remove('hidden');
+          }, { once: true });
+        });
         messagesContainer.querySelectorAll('[data-pv]').forEach(el => el.addEventListener('click', () => togglePlayVoice(el.dataset.pv)));
-        messagesContainer.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => {
+
+        // React handler (persists in Supabase if reactions column exists!)
+        messagesContainer.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', async () => {
           const msg = room.messages.find(x => x.id === el.dataset.rm);
           if (!msg) return;
-          msg.reactions = msg.reactions || [];
-          const i = msg.reactions.indexOf(el.dataset.re);
-          if (i >= 0) msg.reactions.splice(i, 1); else msg.reactions.push(el.dataset.re);
+          const next = Array.isArray(msg.reactions) ? [...msg.reactions] : [];
+          const i = next.indexOf(el.dataset.re);
+          if (i >= 0) next.splice(i, 1); else next.push(el.dataset.re);
+          msg.reactions = next;
+          openActionMsgId = null;
           renderMessages(room);
+          if (!isDemo && supa) {
+            await supa.from('chat_messages').update({ reactions: next }).eq('id', msg.id).catch(() => {});
+          }
         }));
+
+        // Reply handler
         messagesContainer.querySelectorAll('[data-rp]').forEach(el => el.addEventListener('click', () => {
           const msg = room.messages.find(x => x.id === el.dataset.rp);
           if (!msg) return;
@@ -756,18 +865,40 @@
           document.getElementById('replySender').textContent = `Replying to ${replyTarget.sender}`;
           document.getElementById('replyPreview').textContent = replyTarget.text;
           replyBar.classList.remove('hidden');
+          openActionMsgId = null;
           messageInput.focus();
         }));
+
+        // Delete message handler
+        messagesContainer.querySelectorAll('[data-dm-del]').forEach(el => el.addEventListener('click', () => {
+          const msgId = el.dataset.dmDel;
+          askConfirm('Delete message?', 'This message will be removed.', async () => {
+            room.messages = room.messages.filter(x => x.id !== msgId);
+            openActionMsgId = null;
+            renderApp();
+            if (!isDemo && supa) {
+              const { error } = await supa.from('chat_messages').delete().eq('id', msgId);
+              if (error) showToast('Run SQL delete policy first!');
+            }
+            showToast('Message deleted');
+          });
+        }));
+
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
       }
 
       function renderInfo(room) {
         const rName = displayRoomName(room);
-        const photos = (room.messages || []).filter(m => m.media_type === 'image' && m.media_url).map(m => m.media_url);
+        const photos = (room.messages || []).filter(m => m.media_type === 'image' && m.media_url && !isMediaExpired(m)).map(m => m.media_url);
         infoContent.innerHTML = `
-          ${renderAvatar(rName, room.is_group, 'w-20 h-20', 'text-2xl')}
+          ${renderAvatar(rName, room.is_group, 'w-20 h-20', 'text-2xl', !room.is_group && isUserOnline((room.members || []).find(m => m.id !== currentUser.id)?.id))}
           <h3 class="mt-3 text-base font-bold">${escapeHtml(rName)}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${room.is_group ? 'Private Group' : 'Private 1-to-1 Chat'}</p>
+
+          <button id="btnDeleteRoom" class="mt-4 w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span>Delete Chat</span>
+          </button>
 
           <div class="w-full text-left py-4 mt-4 border-t border-b border-slate-100 dark:border-slate-800">
             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Chat Theme</h4>
@@ -788,29 +919,133 @@
 
           <div class="w-full text-left py-4">
             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Shared Photos (${photos.length})</h4>
-            ${photos.length === 0 ? `<p class="text-xs text-slate-400">No photos shared yet.</p>` : `<div class="grid grid-cols-3 gap-1.5">${photos.map(u => `<img data-info-lb="${escapeHtml(u)}" src="${escapeHtml(u)}" class="w-full aspect-square object-cover rounded-lg cursor-pointer" />`).join('')}</div>`}
+            ${photos.length === 0 ? `<p class="text-xs text-slate-400">No active photos (auto-delete after 24h).</p>` : `<div class="grid grid-cols-3 gap-1.5">${photos.map(u => `<img data-info-lb="${escapeHtml(u)}" src="${escapeHtml(u)}" class="w-full aspect-square object-cover rounded-lg cursor-pointer" />`).join('')}</div>`}
           </div>`;
-        infoContent.querySelectorAll('[data-tc]').forEach(b => b.addEventListener('click', () => {
-          room.themeColor = b.dataset.tc;
-          renderApp();
-        }));
+
+        document.getElementById('btnDeleteRoom').addEventListener('click', () => {
+          askConfirm(`Delete "${rName}"?`, 'This will delete the chat for everyone.', async () => {
+            if (!isDemo && supa) {
+              const { error } = await supa.from('rooms').delete().eq('id', room.id);
+              if (error) { showToast('Run SQL delete policy first!'); return; }
+            }
+            rooms = rooms.filter(r => r.id !== room.id);
+            delete unreadMap[room.id];
+            activeRoomId = dedupeRooms(rooms)[0]?.id || null;
+            infoPanel.classList.add('hidden');
+            infoPanel.classList.remove('fixed','inset-y-0','right-0','shadow-2xl');
+            renderApp();
+            showToast('Chat deleted');
+          });
+        });
+
+        infoContent.querySelectorAll('[data-tc]').forEach(b => b.addEventListener('click', () => { room.themeColor = b.dataset.tc; renderApp(); }));
         infoContent.querySelectorAll('[data-info-lb]').forEach(el => el.addEventListener('click', () => {
           document.getElementById('lightboxImg').src = el.dataset.infoLb;
           document.getElementById('lightboxModal').classList.remove('hidden');
         }));
       }
 
-      // ===== LIVE SUPABASE DATA =====
+      // ===== REAL-TIME PRESENCE (FIXED & RELIABLE) =====
+      async function startPresence() {
+        if (isDemo || !supa || !currentUser) return;
+        try {
+          if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; }
+          presenceChannel = supa.channel('kache_online_presence', {
+            config: { presence: { key: currentUser.id } }
+          });
+
+          const syncOnline = () => {
+            const stateMap = presenceChannel.presenceState() || {};
+            const ids = new Set();
+            Object.keys(stateMap).forEach(k => ids.add(k));
+            onlineUserIds = ids;
+            renderApp();
+          };
+
+          presenceChannel
+            .on('presence', { event: 'sync' }, syncOnline)
+            .on('presence', { event: 'join' }, syncOnline)
+            .on('presence', { event: 'leave' }, syncOnline)
+            .subscribe(async (status) => {
+              if (status === 'SUBSCRIBED') {
+                await presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() });
+                syncOnline();
+              }
+            });
+        } catch (e) {}
+      }
+
+      // Re-track presence when returning to tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (presenceChannel && currentUser) {
+            presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() }).catch(() => {});
+          }
+          if (activeRoomId && unreadMap[activeRoomId]) {
+            unreadMap[activeRoomId] = 0;
+            renderApp();
+          }
+        }
+      });
+
+      // ===== GLOBAL REAL-TIME MESSAGES & NOTIFICATIONS =====
+      async function startGlobalMessagesChannel() {
+        if (isDemo || !supa || !currentUser) return;
+        try {
+          if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
+          globalChannel = supa
+            .channel('kache_global_msgs')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async payload => {
+              const msg = payload.new;
+              const target = rooms.find(r => r.id === msg.room_id);
+              if (!target) {
+                // Might be a newly created room — refresh workspace!
+                await loadLiveWorkspace();
+                return;
+              }
+              if (target.messages.some(m => m.id === msg.id)) return;
+              target.messages.push(msg);
+
+              const fromOther = msg.sender_id !== currentUser.id;
+              if (fromOther) {
+                playNotifSound();
+                const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : msg.text);
+                showBrowserNotif(msg.sender_name || 'Kache', preview);
+                if (msg.room_id !== activeRoomId || document.visibilityState !== 'visible') {
+                  unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
+                }
+              }
+              renderApp();
+            })
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_messages' }, payload => {
+              const updated = payload.new;
+              const target = rooms.find(r => r.id === updated.room_id);
+              if (!target) return;
+              const idx = target.messages.findIndex(m => m.id === updated.id);
+              if (idx >= 0) {
+                target.messages[idx] = { ...target.messages[idx], ...updated };
+                if (activeRoomId === target.id) renderMessages(target);
+              }
+            })
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, payload => {
+              const deletedId = payload.old?.id;
+              if (!deletedId) return;
+              rooms.forEach(r => {
+                r.messages = (r.messages || []).filter(m => m.id !== deletedId);
+              });
+              renderApp();
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
           let profRes = await supa.from('profiles').select('id, display_name, email, is_hidden').order('created_at', { ascending: true });
-          if (profRes.error) {
-            profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
-          }
-          const { data: profData, error: pErr } = profRes;
-          if (pErr) throw pErr;
-          profiles = profData || [];
+          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
+          if (profRes.error) throw profRes.error;
+          profiles = profRes.data || [];
           const mine = profiles.find(p => p.id === currentUser.id);
           if (mine) { currentUser.display_name = mine.display_name; myHidden = !!mine.is_hidden; }
 
@@ -819,65 +1054,43 @@
           const roomIds = (memRows || []).map(x => x.room_id);
 
           if (roomIds.length === 0) {
-            rooms = [];
-            activeRoomId = null;
-            renderApp();
-            return;
+            rooms = []; activeRoomId = null; renderApp(); startPresence(); startGlobalMessagesChannel(); return;
           }
 
           const { data: rData, error: rErr } = await supa.from('rooms').select('*').in('id', roomIds).order('created_at', { ascending: false });
           if (rErr) throw rErr;
-
           const { data: allRoomMems } = await supa.from('room_members').select('room_id, user_id').in('room_id', roomIds);
-          rooms = (rData || []).map(r => {
+          const { data: allMsgs } = await supa.from('chat_messages').select('*').in('room_id', roomIds).order('created_at', { ascending: true });
+
+          const builtRooms = (rData || []).map(r => {
             const memberIds = (allRoomMems || []).filter(x => x.room_id === r.id).map(x => x.user_id);
             const members = memberIds.map(uid => profiles.find(p => p.id === uid) || { id: uid, display_name: 'Friend' });
-            return { ...r, members, messages: [], themeColor: '#0084FF' };
+            const messages = (allMsgs || []).filter(m => m.room_id === r.id);
+            return { ...r, members, messages, themeColor: '#0084FF' };
           });
 
+          rooms = dedupeRooms(builtRooms);
           if (!activeRoomId || !rooms.some(r => r.id === activeRoomId)) {
             activeRoomId = rooms[0]?.id || null;
           }
           renderApp();
           startPresence();
-          if (activeRoomId) await selectRoom(activeRoomId, false);
+          startGlobalMessagesChannel();
+          if (activeRoomId) cleanupExpiredMedia(getActiveRoom());
         } catch (err) {
-          showToast('Database setup missing: Run SQL first! (' + (err.message || '') + ')');
+          showToast('Database error: ' + (err.message || 'Check SQL setup'));
         }
       }
 
       async function selectRoom(roomId, openMobile) {
         activeRoomId = roomId;
+        unreadMap[roomId] = 0;
         replyTarget = null;
+        openActionMsgId = null;
         replyBar.classList.add('hidden');
         const room = getActiveRoom();
         if (!room) return;
-
-        if (!isDemo && supa) {
-          try {
-            if (activeChannel) { await activeChannel.unsubscribe(); activeChannel = null; }
-        if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
-            const { data } = await supa
-              .from('chat_messages')
-              .select('*')
-              .eq('room_id', room.id)
-              .order('created_at', { ascending: true })
-              .limit(150);
-            room.messages = data || [];
-            cleanupExpiredMedia(room);
-            activeChannel = supa
-              .channel(`kache_room_${room.id}`)
-              .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `room_id=eq.${room.id}` }, payload => {
-                if (!room.messages.some(m => m.id === payload.new.id)) {
-                  room.messages.push(payload.new);
-                  if (activeRoomId === room.id) renderMessages(room);
-                  renderApp();
-                }
-              })
-              .subscribe();
-          } catch (e) {}
-        }
-
+        cleanupExpiredMedia(room);
         renderApp();
         if (openMobile && window.innerWidth < 768) {
           sidebar.classList.add('mobile-hidden');
@@ -886,30 +1099,27 @@
       }
 
       async function openOrCreateDM(friendId) {
+        const existing = dedupeRooms(rooms).find(r => !r.is_group && (r.members || []).some(m => m.id === friendId));
+        if (existing) {
+          document.getElementById('newChatModal').classList.add('hidden');
+          await selectRoom(existing.id, true);
+          return;
+        }
         if (isDemo) {
-          const existing = rooms.find(r => !r.is_group && r.members.some(m => m.id === friendId));
-          if (existing) { selectRoom(existing.id, true); return; }
           const friend = profiles.find(p => p.id === friendId);
           const nr = { id: 'dm_' + Date.now(), name: friend.display_name, is_group: false, members: [currentUser, friend], messages: [], themeColor: '#0084FF' };
           rooms.unshift(nr);
           selectRoom(nr.id, true);
           return;
         }
-        const existing = rooms.find(r => !r.is_group && r.members.length === 2 && r.members.some(m => m.id === friendId));
-        if (existing) {
-          document.getElementById('newChatModal').classList.add('hidden');
-          await selectRoom(existing.id, true);
-          return;
-        }
         try {
           const friend = profiles.find(p => p.id === friendId);
           const { data: room, error: rErr } = await supa.from('rooms').insert([{ name: friend.display_name, is_group: false, created_by: currentUser.id }]).select().single();
           if (rErr) throw rErr;
-          const { error: mErr } = await supa.from('room_members').insert([
+          await supa.from('room_members').insert([
             { room_id: room.id, user_id: currentUser.id },
             { room_id: room.id, user_id: friendId },
           ]);
-          if (mErr) throw mErr;
           document.getElementById('newChatModal').classList.add('hidden');
           activeRoomId = room.id;
           await loadLiveWorkspace();
@@ -919,7 +1129,7 @@
         }
       }
 
-      async function sendMessage({ text = '', media_type = null, media_url = null, audio_duration = null, fileBlob = null, fileExt = 'png' }) {
+      async function sendMessage({ text = '', media_type = null, media_url = null, audio_duration = null, fileBlob = null, fileExt = 'jpg', contentType = null }) {
         const room = getActiveRoom();
         if (!room) { showToast('Select a chat first!'); return; }
         const trimmed = text.trim();
@@ -929,7 +1139,12 @@
         if (!isDemo && supa && fileBlob) {
           try {
             const path = `${room.id}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${fileExt}`;
-            const { error: uErr } = await supa.storage.from('chat-media').upload(path, fileBlob, { upsert: false });
+            const finalContentType = contentType || fileBlob.type || (media_type === 'image' ? 'image/jpeg' : 'audio/webm');
+            const { error: uErr } = await supa.storage.from('chat-media').upload(path, fileBlob, {
+              upsert: false,
+              contentType: finalContentType,
+              cacheControl: '3600',
+            });
             if (uErr) throw uErr;
             finalUrl = supa.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
           } catch (err) {
@@ -947,30 +1162,22 @@
 
         if (isDemo) {
           room.messages.push({
-            id: 'm_' + Date.now(),
-            sender_id: currentUser.id,
-            sender_name: currentUser.display_name,
-            text: trimmed,
-            media_type,
-            media_url: finalUrl,
-            audio_duration,
-            created_at: new Date().toISOString(),
-            reactions: [],
+            id: 'm_' + Date.now(), sender_id: currentUser.id, sender_name: currentUser.display_name,
+            text: trimmed, media_type, media_url: finalUrl, audio_duration, created_at: new Date().toISOString(), reactions: [],
           });
           renderApp();
           return;
         }
 
-        const { error } = await supa.from('chat_messages').insert([{
-          room_id: room.id,
-          sender_id: currentUser.id,
-          sender_name: currentUser.display_name,
-          text: trimmed,
-          media_type,
-          media_url: finalUrl,
-          audio_duration,
-        }]);
-        if (error) showToast('Send error: ' + error.message);
+        const { data: inserted, error } = await supa.from('chat_messages').insert([{
+          room_id: room.id, sender_id: currentUser.id, sender_name: currentUser.display_name,
+          text: trimmed, media_type, media_url: finalUrl, audio_duration,
+        }]).select().single();
+        if (error) { showToast('Send error: ' + error.message); return; }
+        if (inserted && !room.messages.some(m => m.id === inserted.id)) {
+          room.messages.push(inserted);
+          renderApp();
+        }
       }
 
       function togglePlayVoice(id) {
@@ -978,54 +1185,59 @@
         if (!room) return;
         const msg = room.messages.find(m => m.id === id);
         if (!msg) return;
-        if (activeAudioObj) { activeAudioObj.pause(); activeAudioObj = null; }
+        if (activeAudioObj) {
+          try { activeAudioObj.pause(); activeAudioObj.src = ''; } catch (e) {}
+          activeAudioObj = null;
+        }
         clearTimeout(playTimeout);
         if (playingAudioId === id) { playingAudioId = null; renderMessages(room); return; }
-        playingAudioId = id;
-        renderMessages(room);
-        if (msg.media_url && (msg.media_url.startsWith('http') || msg.media_url.startsWith('data:audio'))) {
-          const a = new Audio(msg.media_url);
+
+        if (!msg.media_url || msg.media_url === 'demo://voice') {
+          showToast('No audio recorded. Check microphone permission.');
+          return;
+        }
+
+        if (msg.media_url.startsWith('http') || msg.media_url.startsWith('data:audio') || msg.media_url.startsWith('blob:')) {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.crossOrigin = 'anonymous';
+          a.src = msg.media_url;
           activeAudioObj = a;
-          a.onended = () => { playingAudioId = null; renderMessages(room); };
-          a.play().catch(() => { playTimeout = setTimeout(() => { playingAudioId = null; renderMessages(room); }, 2200); });
+          playingAudioId = id;
+          renderMessages(room);
+
+          a.onended = () => {
+            playingAudioId = null;
+            activeAudioObj = null;
+            renderMessages(room);
+          };
+          a.onerror = () => {
+            playingAudioId = null;
+            activeAudioObj = null;
+            renderMessages(room);
+            showToast('Voice failed to load. Check chat-media Public setting.');
+          };
+          a.play().catch(err => {
+            playingAudioId = null;
+            activeAudioObj = null;
+            renderMessages(room);
+            showToast('Audio play blocked: ' + (err?.message || 'Tap again or check format'));
+          });
         } else {
-          playTimeout = setTimeout(() => { playingAudioId = null; renderMessages(room); }, 2200);
+          showToast('Invalid voice note URL');
         }
       }
 
-      // ===== DEMO BOOT =====
       function startDemo() {
         isDemo = true;
         currentUser = { id: 'demo_hakim', display_name: 'Hakim', email: 'hakim@demo.local' };
-        profiles = [
-          currentUser,
-          { id: 'demo_tanvir', display_name: 'Tanvir Ahmed', email: 'tanvir@demo.local' },
-          { id: 'demo_rafi', display_name: 'Rafi Islam', email: 'rafi@demo.local' },
-        ];
-        rooms = [
-          {
-            id: 'r_grp',
-            name: 'Kache Adda',
-            is_group: true,
-            themeColor: '#0084FF',
-            members: profiles,
-            messages: [
-              { id: 'dm1', sender_id: 'demo_tanvir', sender_name: 'Tanvir Ahmed', text: 'Login security add hoye gese! Ekhon unlimited friend use korte parbe 🔒', created_at: '9:20 PM', reactions: ['🔥'] },
-              { id: 'dm2', sender_id: 'demo_hakim', sender_name: 'Hakim', text: 'Haa! Ekjoner private 1-to-1 chat onno keu kokhonoi dekhte parbe na.', created_at: '9:22 PM', reactions: ['❤️'] },
-            ],
-          },
-          {
-            id: 'r_tanvir',
-            name: 'Tanvir Ahmed',
-            is_group: false,
-            themeColor: '#7B2CBF',
-            members: [currentUser, profiles[1]],
-            messages: [
-              { id: 'dm3', sender_id: 'demo_tanvir', sender_name: 'Tanvir Ahmed', text: 'Eta amader ekdom private DM room!', created_at: '9:15 PM', reactions: [] },
-            ],
-          },
-        ];
-        activeRoomId = 'r_grp';
+        profiles = [currentUser, { id: 'demo_abir', display_name: 'Abir', email: 'abir@demo.local' }];
+        rooms = [{
+          id: 'r_abir', name: 'Abir', is_group: false, themeColor: '#0084FF', members: profiles,
+          messages: [{ id: 'dm1', sender_id: 'demo_abir', sender_name: 'Abir', text: 'Tap message to react, reply, or delete!', created_at: new Date().toISOString(), reactions: ['❤️'] }],
+        }];
+        activeRoomId = 'r_abir';
         authScreen.classList.add('hidden');
         appEl.classList.remove('hidden');
         renderApp();
@@ -1040,18 +1252,14 @@
       authTabLogin.addEventListener('click', () => {
         authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition';
         authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
-        loginForm.classList.remove('hidden');
-        signupForm.classList.add('hidden');
-        authError.classList.add('hidden');
-        authSuccess.classList.add('hidden');
+        loginForm.classList.remove('hidden'); signupForm.classList.add('hidden');
+        authError.classList.add('hidden'); authSuccess.classList.add('hidden');
       });
       authTabSignup.addEventListener('click', () => {
         authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition';
         authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
-        signupForm.classList.remove('hidden');
-        loginForm.classList.add('hidden');
-        authError.classList.add('hidden');
-        authSuccess.classList.add('hidden');
+        signupForm.classList.remove('hidden'); loginForm.classList.add('hidden');
+        authError.classList.add('hidden'); authSuccess.classList.add('hidden');
       });
 
       loginForm.addEventListener('submit', async e => {
@@ -1066,14 +1274,10 @@
           if (error) throw error;
           isDemo = false;
           currentUser = { id: data.user.id, email: data.user.email, display_name: data.user.user_metadata?.display_name || email.split('@')[0] };
-          authScreen.classList.add('hidden');
-          appEl.classList.remove('hidden');
+          authScreen.classList.add('hidden'); appEl.classList.remove('hidden');
           await loadLiveWorkspace();
-        } catch (err) {
-          showAuthError(err.message || 'Login failed');
-        } finally {
-          btn.disabled = false; btn.textContent = 'Log In to Kache';
-        }
+        } catch (err) { showAuthError(err.message || 'Login failed'); }
+        finally { btn.disabled = false; btn.textContent = 'Log In to Kache'; }
       });
 
       signupForm.addEventListener('submit', async e => {
@@ -1090,44 +1294,43 @@
           if (data.session) {
             isDemo = false;
             currentUser = { id: data.user.id, email: data.user.email, display_name: name };
-            authScreen.classList.add('hidden');
-            appEl.classList.remove('hidden');
+            authScreen.classList.add('hidden'); appEl.classList.remove('hidden');
             await loadLiveWorkspace();
             showToast('Welcome to Kache!');
-          } else {
-            showAuthSuccess('Account created! Please check your email to confirm (or turn off "Confirm email" in Supabase Auth settings).');
-          }
-        } catch (err) {
-          showAuthError(err.message || 'Sign up failed. Please check your details or Supabase setup.');
-        } finally {
-          btn.disabled = false; btn.textContent = 'Create Account';
-        }
+          } else showAuthSuccess('Account created! Please check email or turn off Confirm email in Supabase.');
+        } catch (err) { showAuthError(err.message || 'Sign up failed'); }
+        finally { btn.disabled = false; btn.textContent = 'Create Account'; }
       });
 
       document.getElementById('btnEnterDemo').addEventListener('click', startDemo);
       document.getElementById('btnLogout').addEventListener('click', async () => {
-        if (activeChannel) { await activeChannel.unsubscribe(); activeChannel = null; }
+        if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
+        if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
         if (!isDemo && supa) await supa.auth.signOut();
-        currentUser = null; rooms = []; profiles = []; activeRoomId = null; isDemo = false;
-        appEl.classList.add('hidden');
-        authScreen.classList.remove('hidden');
+        currentUser = null; rooms = []; profiles = []; activeRoomId = null; isDemo = false; unreadMap = {};
+        appEl.classList.add('hidden'); authScreen.classList.remove('hidden');
       });
 
-      // UI Events
+      // Controls
+      document.getElementById('btnNotifToggle').addEventListener('click', () => {
+        playNotifSound();
+        if ('Notification' in window) {
+          Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifications enabled!' : 'Notifications blocked in browser'));
+        } else {
+          showToast('Sound alert enabled');
+        }
+      });
+
       document.getElementById('btnToggleHidden').addEventListener('click', async () => {
         myHidden = !myHidden;
         updateHideButtonUI();
         if (!isDemo && supa && currentUser) {
           const { error } = await supa.from('profiles').update({ is_hidden: myHidden }).eq('id', currentUser.id);
-          if (error) {
-            myHidden = !myHidden;
-            updateHideButtonUI();
-            showToast('Run the is_hidden SQL in Supabase first!');
-            return;
-          }
+          if (error) { myHidden = !myHidden; updateHideButtonUI(); showToast('Run is_hidden SQL first'); return; }
         }
-        showToast(myHidden ? 'Hidden Mode ON: Others cannot discover your ID' : 'Profile Visible to friends');
+        showToast(myHidden ? 'Hidden Mode ON' : 'Profile Visible');
       });
+
       document.getElementById('btnThemeToggle').addEventListener('click', () => { darkMode = !darkMode; applyTheme(); });
       document.getElementById('chatSearchInput').addEventListener('input', e => { searchQuery = e.target.value; renderApp(); });
       document.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => {
@@ -1139,97 +1342,196 @@
       }));
 
       messageInput.addEventListener('input', () => {
-        const has = messageInput.value.trim().length > 0;
+        const has = messageInput.value.trim().length > 0 || !!pendingPhoto;
         iconLike.classList.toggle('hidden', has);
         iconSend.classList.toggle('hidden', !has);
       });
+      function clearPendingPhoto() {
+        pendingPhoto = null;
+        photoPreviewThumb.src = '';
+        photoPreviewBar.classList.add('hidden');
+        const has = messageInput.value.trim().length > 0;
+        iconLike.classList.toggle('hidden', has);
+        iconSend.classList.toggle('hidden', !has);
+      }
+
+      async function sendPendingPhotoOrText(defaultLike = false) {
+        if (pendingPhoto) {
+          const p = pendingPhoto;
+          const caption = messageInput.value.trim();
+          clearPendingPhoto();
+          showToast('Sending photo...');
+          if (!isDemo) {
+            await sendMessage({ text: caption, media_type: 'image', fileBlob: p.blob, fileExt: p.ext, contentType: p.contentType });
+          } else {
+            await sendMessage({ text: caption, media_type: 'image', media_url: p.dataUrl });
+          }
+          return;
+        }
+        const txt = messageInput.value.trim();
+        if (txt) await sendMessage({ text: txt });
+        else if (defaultLike) await sendMessage({ text: '👍' });
+      }
+
       messageInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage({ text: messageInput.value }); }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPendingPhotoOrText(false); }
       });
       document.getElementById('btnSendOrLike').addEventListener('click', () => {
-        sendMessage({ text: messageInput.value.trim() ? messageInput.value : '👍' });
+        sendPendingPhotoOrText(true);
       });
 
       document.getElementById('emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center">${e}</button>`).join('');
       document.getElementById('emojiGrid').querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => {
-        messageInput.value += b.dataset.e;
-        iconLike.classList.add('hidden');
-        iconSend.classList.remove('hidden');
-        messageInput.focus();
+        messageInput.value += b.dataset.e; iconLike.classList.add('hidden'); iconSend.classList.remove('hidden'); messageInput.focus();
       }));
       document.getElementById('btnEmoji').addEventListener('click', () => emojiPicker.classList.toggle('hidden'));
       document.getElementById('btnCloseEmoji').addEventListener('click', () => emojiPicker.classList.add('hidden'));
       document.getElementById('btnCancelReply').addEventListener('click', () => { replyTarget = null; replyBar.classList.add('hidden'); });
 
-      // Photo share
+      // Photo upload with instant preview bar & auto-compression
       document.getElementById('btnAttachImage').addEventListener('click', () => document.getElementById('imageFileInput').click());
+      document.getElementById('btnCancelPhoto').addEventListener('click', clearPendingPhoto);
+      document.getElementById('btnSendPhotoNow').addEventListener('click', () => sendPendingPhotoOrText(false));
       document.getElementById('imageFileInput').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
-        showToast('Optimizing photo...');
+        showToast('Preparing photo preview...');
         compressImageFile(file).then(compressed => {
-          if (!isDemo) sendMessage({ media_type: 'image', fileBlob: compressed, fileExt: 'jpg' });
-          else {
-            const r = new FileReader();
-            r.onload = ev => sendMessage({ media_type: 'image', media_url: ev.target.result });
-            r.readAsDataURL(compressed);
-          }
-        });
-        e.target.value = '';
-        return;
-        const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-        if (!isDemo) sendMessage({ media_type: 'image', fileBlob: file, fileExt: ext });
-        else {
+          const kb = Math.max(1, Math.round((compressed.size || file.size) / 1024));
           const r = new FileReader();
-          r.onload = ev => sendMessage({ media_type: 'image', media_url: ev.target.result });
-          r.readAsDataURL(file);
-        }
+          r.onload = ev => {
+            pendingPhoto = {
+              blob: compressed,
+              dataUrl: ev.target.result,
+              ext: 'jpg',
+              contentType: 'image/jpeg',
+            };
+            photoPreviewThumb.src = ev.target.result;
+            photoPreviewMeta.textContent = `Compressed ~${kb} KB • auto-deletes in 24h`;
+            photoPreviewBar.classList.remove('hidden');
+            iconLike.classList.add('hidden');
+            iconSend.classList.remove('hidden');
+            messageInput.focus();
+          };
+          r.readAsDataURL(compressed);
+        });
         e.target.value = '';
       });
 
-      // Voice note
+      // Voice note (cross-browser MIME type + proper mic permission errors)
+      function pickSupportedAudioMime() {
+        if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return { mime: '', ext: 'webm' };
+        const candidates = [
+          { mime: 'audio/webm;codecs=opus', ext: 'webm' },
+          { mime: 'audio/webm', ext: 'webm' },
+          { mime: 'audio/mp4', ext: 'm4a' },
+          { mime: 'audio/ogg;codecs=opus', ext: 'ogg' },
+          { mime: 'audio/ogg', ext: 'ogg' },
+        ];
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        }
+        return { mime: '', ext: 'webm' };
+      }
+      function stopMicStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+      }
       document.getElementById('btnVoiceNote').addEventListener('click', async () => {
-        voiceSeconds = 0; voiceTimer.textContent = '0:00'; audioChunks = [];
-        composerBar.classList.add('hidden'); voiceBar.classList.remove('hidden');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+          showToast('Voice recording is not supported in this browser.');
+          return;
+        }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          showToast('Microphone permission denied! Allow mic to send voice.');
+          return;
+        }
+        audioChunks = [];
+        const chosen = pickSupportedAudioMime();
+        recordedMimeType = chosen.mime || 'audio/webm';
+        recordedExt = chosen.ext;
+        try {
+          mediaRecorder = chosen.mime
+            ? new MediaRecorder(mediaStream, { mimeType: chosen.mime })
+            : new MediaRecorder(mediaStream);
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(mediaStream);
+        }
+        recordedMimeType = (mediaRecorder.mimeType || recordedMimeType).split(';')[0] || 'audio/webm';
+        if (recordedMimeType.includes('mp4')) recordedExt = 'm4a';
+        else if (recordedMimeType.includes('ogg')) recordedExt = 'ogg';
+        else recordedExt = 'webm';
+
+        mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
+        mediaRecorder.start(250);
+
+        voiceSeconds = 0;
+        voiceTimer.textContent = '0:00';
+        composerBar.classList.add('hidden');
+        voiceBar.classList.remove('hidden');
         clearInterval(voiceInterval);
         voiceInterval = setInterval(() => {
           voiceSeconds++;
           voiceTimer.textContent = `${Math.floor(voiceSeconds / 60)}:${String(voiceSeconds % 60).padStart(2, '0')}`;
         }, 1000);
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
-            mediaRecorder.start();
-          } catch (e) { mediaRecorder = null; }
-        }
       });
       document.getElementById('btnCancelVoice').addEventListener('click', () => {
         clearInterval(voiceInterval);
-        if (mediaRecorder) { mediaRecorder.stream.getTracks().forEach(t => t.stop()); mediaRecorder = null; }
-        voiceBar.classList.add('hidden'); composerBar.classList.remove('hidden');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (e) {}
+        }
+        mediaRecorder = null;
+        audioChunks = [];
+        stopMicStream();
+        voiceBar.classList.add('hidden');
+        composerBar.classList.remove('hidden');
       });
       document.getElementById('btnSendVoice').addEventListener('click', () => {
         clearInterval(voiceInterval);
         const dur = voiceTimer.textContent === '0:00' ? '0:01' : voiceTimer.textContent;
-        voiceBar.classList.add('hidden'); composerBar.classList.remove('hidden');
+        voiceBar.classList.add('hidden');
+        composerBar.classList.remove('hidden');
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
           const mr = mediaRecorder;
+          const mime = recordedMimeType || 'audio/webm';
+          const ext = recordedExt || 'webm';
           mr.onstop = () => {
-            mr.stream.getTracks().forEach(t => t.stop());
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
-            if (!isDemo) sendMessage({ media_type: 'voice', audio_duration: dur, fileBlob: blob, fileExt: 'webm' });
-            else {
+            stopMicStream();
+            const blob = new Blob(audioChunks, { type: mime });
+            audioChunks = [];
+            if (!blob || blob.size < 100) {
+              showToast('No audio captured. Hold mic a bit longer.');
+              return;
+            }
+            showToast('Sending voice note...');
+            if (!isDemo) {
+              sendMessage({ media_type: 'voice', audio_duration: dur, fileBlob: blob, fileExt: ext, contentType: mime });
+            } else {
               const r = new FileReader();
               r.onload = ev => sendMessage({ media_type: 'voice', media_url: ev.target.result, audio_duration: dur });
               r.readAsDataURL(blob);
             }
           };
-          mr.stop(); mediaRecorder = null;
+          mr.stop();
+          mediaRecorder = null;
         } else {
-          sendMessage({ media_type: 'voice', media_url: 'demo://voice', audio_duration: dur });
+          stopMicStream();
+          showToast('No recording active.');
         }
+      });
+
+      // Confirm Modal
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+        confirmAction = null; document.getElementById('confirmModal').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmYes').addEventListener('click', async () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        if (typeof confirmAction === 'function') await confirmAction();
+        confirmAction = null;
       });
 
       // Mobile nav & info
@@ -1258,7 +1560,6 @@
         if (getActiveRoom()) renderMessages(getActiveRoom());
       });
 
-      // Lightbox
       document.getElementById('btnCloseLightbox').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
       document.getElementById('lightboxModal').addEventListener('click', e => { if (e.target.id === 'lightboxModal') e.target.classList.add('hidden'); });
 
@@ -1273,14 +1574,14 @@
         const others = getVisibleFriends();
         const dl = document.getElementById('directFriendsList');
         dl.innerHTML = others.length === 0
-          ? `<p class="text-sm text-slate-400 text-center py-6">No friends registered yet. Share your app link so they can sign up!</p>`
-          : others.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs')}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.email)}</p></div></button>`).join('');
+          ? `<p class="text-sm text-slate-400 text-center py-6">No visible friends yet.</p>`
+          : others.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id))}<div class="min-w-0"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.email)}</p></div></button>`).join('');
         dl.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => openOrCreateDM(b.dataset.dm)));
 
         const gl = document.getElementById('groupMembersSelect');
         gl.innerHTML = others.length === 0
-          ? `<p class="text-xs text-slate-400 py-2">No other friends signed up yet.</p>`
-          : others.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs')}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
+          ? `<p class="text-xs text-slate-400 py-2">No other visible friends.</p>`
+          : others.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id))}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
         const cbs = [...gl.querySelectorAll('input[name="gMem"]')];
         const upd = () => document.getElementById('groupSelectCount').textContent = `${cbs.filter(c => c.checked).length} selected`;
         cbs.forEach(cb => cb.addEventListener('change', upd));
@@ -1322,28 +1623,22 @@
           const members = [currentUser, ...selected.map(id => profiles.find(p => p.id === id)).filter(Boolean)];
           const nr = { id: 'grp_' + Date.now(), name, is_group: true, members, messages: [], themeColor: '#0084FF' };
           rooms.unshift(nr);
-          newChatModal.classList.add('hidden');
-          document.getElementById('inputGroupName').value = '';
+          newChatModal.classList.add('hidden'); document.getElementById('inputGroupName').value = '';
           selectRoom(nr.id, true);
           return;
         }
         try {
           const { data: room, error: rErr } = await supa.from('rooms').insert([{ name, is_group: true, created_by: currentUser.id }]).select().single();
           if (rErr) throw rErr;
-          const rows = [currentUser.id, ...selected].map(uid => ({ room_id: room.id, user_id: uid }));
-          const { error: mErr } = await supa.from('room_members').insert(rows);
-          if (mErr) throw mErr;
-          newChatModal.classList.add('hidden');
-          document.getElementById('inputGroupName').value = '';
+          await supa.from('room_members').insert([currentUser.id, ...selected].map(uid => ({ room_id: room.id, user_id: uid })));
+          newChatModal.classList.add('hidden'); document.getElementById('inputGroupName').value = '';
           activeRoomId = room.id;
           await loadLiveWorkspace();
           showToast(`Group "${name}" created!`);
-        } catch (err) {
-          showToast('Error creating group: ' + (err.message || ''));
-        }
+        } catch (err) { showToast('Error creating group: ' + (err.message || '')); }
       });
 
-      // Auto-restore session if logged in
+      // Boot
       applyTheme();
       if (supa) {
         supa.auth.getSession().then(async ({ data }) => {
@@ -1351,8 +1646,7 @@
             isDemo = false;
             const u = data.session.user;
             currentUser = { id: u.id, email: u.email, display_name: u.user_metadata?.display_name || u.email.split('@')[0] };
-            authScreen.classList.add('hidden');
-            appEl.classList.remove('hidden');
+            authScreen.classList.add('hidden'); appEl.classList.remove('hidden');
             await loadLiveWorkspace();
           }
         }).catch(() => {});
