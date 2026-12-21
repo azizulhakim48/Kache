@@ -2853,6 +2853,21 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => { ensureNotifSW(); });
+        navigator.serviceWorker.addEventListener('message', ev => {
+          const msg = ev.data;
+          if (!msg || msg.type !== 'CALL_ACTION') return;
+          if (msg.action === 'answer') {
+            if (activeCall && activeCall.direction === 'in' && activeCall.state === 'incoming') {
+              acceptIncomingCall();
+            }
+          } else if (msg.action === 'decline') {
+            const cur = activeCall;
+            if (cur) {
+              cleanupCall();
+              sendCallSignal({ type: 'call_reject', callId: cur.callId, toId: cur.peerId, reason: 'declined' });
+            }
+          }
+        });
       }
 
       // ==================== WEBRTC AUDIO & VIDEO CALLING ====================
@@ -3035,6 +3050,7 @@
         }
         callStartTs = 0;
         stopRingtone();
+        closeIncomingCallPopup();
         stopCallTimer();
         if (callRingTimeout) { clearTimeout(callRingTimeout); callRingTimeout = null; }
         if (pc) {
@@ -3127,6 +3143,79 @@
         }
       }
 
+      let activeCallNotifTag = null;
+
+      async function showIncomingCallPopup(callObj) {
+        if (!callObj || notifMuted) return;
+        const isHidden = document.visibilityState !== 'visible' || !document.hasFocus();
+        if (!isHidden) return;
+        const title = `${callObj.peerName || 'Friend'}`;
+        const body = callObj.mode === 'video' ? '📹 Incoming video call...' : '📞 Incoming audio call...';
+        const tag = 'kache-call-' + callObj.callId;
+        activeCallNotifTag = tag;
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            const reg = await ensureNotifSW();
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title, {
+                body,
+                icon: './icon-192.png',
+                badge: './icon-192.png',
+                tag,
+                renotify: true,
+                requireInteraction: true,
+                vibrate: [450, 180, 450, 180, 450],
+                actions: [
+                  { action: 'answer', title: '✅ Answer' },
+                  { action: 'decline', title: '❌ Decline' }
+                ],
+                data: { room_id: callObj.roomId || null, call_id: callObj.callId || null, peer_id: callObj.peerId || null, is_call: true }
+              });
+            } else {
+              const n = new Notification(title, { body, icon: './icon-192.png', tag, requireInteraction: true });
+              n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function closeIncomingCallPopup() {
+        const tag = activeCallNotifTag;
+        activeCallNotifTag = null;
+        if (!tag) return;
+        try {
+          const reg = await ensureNotifSW();
+          if (reg && reg.getNotifications) {
+            const list = await reg.getNotifications({ tag });
+            list.forEach(n => n.close());
+          }
+        } catch (e) {}
+      }
+
+      function sendCallPushNotification(roomId, mode) {
+        if (isDemo || !currentUser || !roomId) return;
+        const myName = currentUser.display_name || currentUser.email?.split('@')[0] || 'Kache';
+        const text = mode === 'video' ? '📹 Incoming video call...' : '📞 Incoming audio call...';
+        try {
+          fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${SUPABASE_KEY}`
+            },
+            body: JSON.stringify({
+              record: {
+                room_id: roomId,
+                sender_id: currentUser.id,
+                sender_name: myName,
+                text
+              }
+            })
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
       async function startOutgoingCall(mode) {
         if (isDemo || !supa || !currentUser) {
           showToast('Sign in with a live account to make calls.');
@@ -3176,6 +3265,7 @@
           toId: peer.id,
           mode
         });
+        sendCallPushNotification(room.id, mode);
         callRingTimeout = setTimeout(() => {
           if (activeCall && activeCall.state === 'ringing') {
             sendCallSignal({ type: 'call_end', callId: activeCall.callId, toId: activeCall.peerId });
@@ -3187,6 +3277,7 @@
       async function acceptIncomingCall() {
         if (!activeCall || activeCall.direction !== 'in') return;
         stopRingtone();
+        closeIncomingCallPopup();
         try {
           localStream = await acquireMedia(activeCall.mode);
         } catch (err) {
@@ -3228,6 +3319,7 @@
             incoming: true
           });
           startRingtone('incoming');
+          showIncomingCallPopup(activeCall);
           if (navigator.vibrate) try { navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
           callRingTimeout = setTimeout(() => {
             if (activeCall && activeCall.callId === callId && activeCall.state === 'incoming') {
