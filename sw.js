@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kache-pwa-v2';
+const CACHE_NAME = 'kache-pwa-v3';
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -15,7 +15,7 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Real Background Web Push notification (works even when app is closed / screen locked!)
+// Real Background Web Push notification (unique tag so Chrome never swallows back-to-back messages)
 self.addEventListener('push', event => {
   let data = { title: 'Kache', body: 'New message', room_id: null };
   try {
@@ -29,7 +29,7 @@ self.addEventListener('push', event => {
       body: data.body || 'New message',
       icon: './icon-192.png',
       badge: './icon-192.png',
-      tag: 'kache-push-' + (data.room_id || 'msg'),
+      tag: 'kache-' + (data.room_id || 'msg') + '-' + Date.now(),
       renotify: true,
       vibrate: [120, 60, 120],
       data: { room_id: data.room_id || null }

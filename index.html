@@ -305,8 +305,12 @@
       <!-- Composer -->
       <footer id="composerBar" class="shrink-0 px-3 sm:px-4 py-2.5 safe-bottom border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5 sm:gap-2">
         <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
-        <button id="btnAttachImage" title="Send photo" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+        <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <button id="btnAttachImage" title="Send photo from gallery" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </button>
+        <button id="btnCameraCapture" title="Take photo" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
         <button id="btnVoiceNote" title="Record voice note" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -455,6 +459,17 @@
     </div>
   </div>
 
+  <!-- MORE REACTION EMOJIS MODAL -->
+  <div id="reactMoreModal" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-xs border border-slate-200 dark:border-slate-800 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="text-sm font-bold">Choose Reaction</h4>
+        <button id="btnCloseReactMore" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600">Close</button>
+      </div>
+      <div id="reactMoreGrid" class="grid grid-cols-7 gap-1.5 text-2xl max-h-60 overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
   <!-- EDIT MESSAGE MODAL -->
   <div id="editMsgModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
     <form id="editMsgForm" class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 p-5 space-y-3">
@@ -479,7 +494,16 @@
       const MEDIA_TTL_MS = 24 * 60 * 60 * 1000;
 
       const THEMES = ['#0084FF', '#7B2CBF', '#E11D48', '#059669', '#D97706'];
-      const EMOJIS = ['😀','😂','🤣','😊','😍','🥰','😎','🤔','😮','😢','😭','🥳','👍','❤️','🔥','✨','🎉','🙏','💯','☕','🍕','📷','🎤','🇧🇩'];
+      const EMOJIS = [
+        '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰',
+        '😘','😗','😋','😛','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔',
+        '😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯',
+        '😳','🥵','🥶','😱','😨','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😴',
+        '🤤','😷','🤒','🤧','🤮','🥴','😵','🤠','😺','❤️','🧡','💛','💚','💙','💜','🖤',
+        '🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','👍','👎','👌','✌️','🤞','🤟',
+        '🤘','🤙','👏','🙌','👐','🤲','🤝','🙏','💪','🔥','✨','⭐','🌟','💫','💯','🎉',
+        '🎊','🎈','🎁','🌹','🌺','🌸','☀️','🌙','☕','🍵','🍕','🍔','🍟','🍰','🍫','🇧🇩'
+      ];
       const QUICK_REACTS = ['❤️','😂','😮','😢','👍'];
       const GRADIENTS = ['from-blue-500 to-cyan-500','from-rose-500 to-orange-400','from-emerald-500 to-teal-500','from-violet-500 to-purple-500','from-amber-500 to-yellow-500','from-pink-500 to-fuchsia-500'];
 
@@ -502,6 +526,7 @@
       let openActionMsgId = null;
       let sheetTargetMsgId = null;
       let editTargetMsgId = null;
+      let reactMoreTargetMsgId = null;
       let longPressTimer = null;
       let notifBannerTimer = null;
       let notifBannerRoomId = null;
@@ -598,6 +623,12 @@
             if (showFeedback) showToast('Push DB error: run push_subscriptions SQL first');
             return false;
           }
+          const bellBtn = document.getElementById('btnNotifToggle');
+          if (bellBtn) {
+            bellBtn.classList.add('bg-emerald-100', 'text-emerald-600', 'dark:bg-emerald-500/20', 'dark:text-emerald-400');
+            bellBtn.classList.remove('bg-slate-100', 'text-slate-500', 'dark:bg-slate-800');
+            bellBtn.title = 'Background Push Notifications ON';
+          }
           if (showFeedback) showToast('Background Push Notifications ON!');
           return true;
         } catch (err) {
@@ -663,6 +694,20 @@
       function updateDocumentTitle() {
         const totalUnread = Object.values(unreadMap).reduce((a, b) => a + b, 0);
         document.title = totalUnread > 0 ? `(${totalUnread}) Kache — Built by Hakim` : 'Kache — Built by Hakim';
+      }
+
+      // Backward-compatible reply quote encoding (zero SQL migration needed!)
+      function encodeReplyText(reply, bodyText) {
+        if (!reply || !reply.text) return bodyText || '';
+        const safeSender = String(reply.sender || 'Friend').replace(/[\[\]|\n]/g, ' ').trim();
+        const safeSnippet = String(reply.text || '').replace(/[\[\]|\n]/g, ' ').trim().slice(0, 80);
+        return `[[reply:${safeSender}|${safeSnippet}]]\n${bodyText || ''}`;
+      }
+      function parseReplyText(raw) {
+        const s = String(raw || '');
+        const m = s.match(/^\[\[reply:([^|\]]+)\|([^\]]*)\]\]\n?([\s\S]*)$/);
+        if (!m) return { reply: null, body: s };
+        return { reply: { sender: m[1].trim(), text: m[2].trim() }, body: m[3] };
       }
 
       function escapeHtml(s) {
@@ -971,7 +1016,7 @@
               const pfx = last.sender_id === currentUser.id ? 'You: ' : (r.is_group ? `${(last.sender_name || '').split(' ')[0]}: ` : '');
               if (last.media_type === 'image') prev = `${pfx}Sent a photo`;
               else if (last.media_type === 'voice') prev = `${pfx}Voice (${last.audio_duration || '0:02'})`;
-              else prev = `${pfx}${last.text || ''}`;
+              else prev = `${pfx}${parseReplyText(last.text || '').body}`;
             }
             const active = r.id === activeRoomId;
             const isOnline = r.is_group
@@ -1026,7 +1071,7 @@
           : (headerOnline ? 'Active now' : 'Offline');
         headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
 
-        ['btnSearchInChat','btnToggleInfo','btnAttachImage','btnVoiceNote','btnSendOrLike'].forEach(id => {
+        ['btnSearchInChat','btnToggleInfo','btnAttachImage','btnCameraCapture','btnVoiceNote','btnSendOrLike'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.color = accent;
         });
@@ -1151,7 +1196,14 @@
         const html = visibleMsgs.map(m => {
           const isMe = m.sender_id === currentUser.id;
           if (term && (m.text || '').toLowerCase().includes(term)) matchCount++;
-          const safeText = escapeHtml(m.text || '');
+          const parsed = parseReplyText(m.text || '');
+          const replyQuoteHtml = parsed.reply
+            ? `<div class="mb-1 px-2.5 py-1 rounded-xl text-[11px] max-w-full border-l-2 ${isMe ? 'bg-slate-100 dark:bg-slate-800 border-[#0084FF] text-slate-600 dark:text-slate-300' : 'bg-slate-100/80 dark:bg-slate-800/80 border-slate-400 text-slate-500 dark:text-slate-400'}">
+                <p class="font-semibold text-[10px] opacity-80 truncate">↩ ${escapeHtml(parsed.reply.sender)}</p>
+                <p class="truncate opacity-85">${escapeHtml(parsed.reply.text)}</p>
+              </div>`
+            : '';
+          const safeText = escapeHtml(parsed.body || '');
           const renderedText = term ? safeText.replace(new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark class="bg-yellow-300/80 text-slate-900 rounded px-0.5">$1</mark>') : safeText;
 
           let body = '';
@@ -1190,6 +1242,7 @@
           const actions = `
             <div class="msg-actions flex items-center gap-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full px-1.5 py-0.5 shadow-md shrink-0 z-20">
               ${QUICK_REACTS.map(e => `<button data-rm="${m.id}" data-re="${e}" class="text-xs hover:scale-125 transition px-0.5" title="React ${e}">${e}</button>`).join('')}
+              <button data-rm-more="${m.id}" class="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold flex items-center justify-center text-slate-600 dark:text-slate-200" title="More reactions">+</button>
               <span class="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
               <button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0084FF]" title="Reply">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
@@ -1209,7 +1262,7 @@
               ${isMe ? actions : ''}
               <div data-msg-press="${m.id}" class="msg-pressable flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]">
                 ${room.is_group && !isMe ? `<span class="text-[11px] text-slate-400 ml-1 mb-0.5">${escapeHtml(m.sender_name)}</span>` : ''}
-                ${body}
+                ${replyQuoteHtml}${body}
                 ${reactHtml}
                 <span class="text-[10px] text-slate-400 mt-0.5 px-1 inline-flex items-center">${escapeHtml(formatTime(m.created_at))}${renderTicks(m, isMe)}</span>
               </div>
@@ -1254,11 +1307,15 @@
           }
         }));
 
+        messagesContainer.querySelectorAll('[data-rm-more]').forEach(el => el.addEventListener('click', () => {
+          openReactMoreModal(el.dataset.rmMore);
+        }));
+
         // Reply handler
         messagesContainer.querySelectorAll('[data-rp]').forEach(el => el.addEventListener('click', () => {
           const msg = room.messages.find(x => x.id === el.dataset.rp);
           if (!msg) return;
-          replyTarget = { sender: msg.sender_name, text: msg.media_type === 'image' ? 'Photo' : (msg.media_type === 'voice' ? 'Voice note' : msg.text) };
+          replyTarget = { sender: msg.sender_name, text: msg.media_type === 'image' ? 'Photo' : (msg.media_type === 'voice' ? 'Voice note' : parseReplyText(msg.text).body) };
           document.getElementById('replySender').textContent = `Replying to ${replyTarget.sender}`;
           document.getElementById('replyPreview').textContent = replyTarget.text;
           replyBar.classList.remove('hidden');
@@ -1322,7 +1379,7 @@
         if (!room) return;
         const msg = room.messages.find(x => x.id === msgId);
         if (!msg) return;
-        replyTarget = { sender: msg.sender_name, text: msg.media_type === 'image' ? 'Photo' : (msg.media_type === 'voice' ? 'Voice note' : msg.text) };
+        replyTarget = { sender: msg.sender_name, text: msg.media_type === 'image' ? 'Photo' : (msg.media_type === 'voice' ? 'Voice note' : parseReplyText(msg.text).body) };
         document.getElementById('replySender').textContent = `Replying to ${replyTarget.sender}`;
         document.getElementById('replyPreview').textContent = replyTarget.text;
         replyBar.classList.remove('hidden');
@@ -1336,7 +1393,7 @@
         const msg = room.messages.find(x => x.id === msgId);
         if (!msg || msg.sender_id !== currentUser.id || msg.media_type) return;
         editTargetMsgId = msgId;
-        document.getElementById('editMsgInput').value = msg.text || '';
+        document.getElementById('editMsgInput').value = parseReplyText(msg.text || '').body;
         document.getElementById('editMsgModal').classList.remove('hidden');
         setTimeout(() => document.getElementById('editMsgInput').focus(), 40);
       }
@@ -1374,11 +1431,17 @@
         sheetTargetMsgId = msgId;
         const isMe = msg.sender_id === currentUser.id;
         const reactRow = document.getElementById('sheetReactRow');
-        reactRow.innerHTML = QUICK_REACTS.map(e => `<button type="button" data-sr="${e}" class="w-10 h-10 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-xl flex items-center justify-center transition">${e}</button>`).join('');
+        reactRow.innerHTML = QUICK_REACTS.map(e => `<button type="button" data-sr="${e}" class="w-10 h-10 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-xl flex items-center justify-center transition">${e}</button>`).join('') +
+          `<button type="button" id="sheetBtnReactMore" class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-lg font-bold flex items-center justify-center text-slate-700 dark:text-slate-100 transition">+</button>`;
         reactRow.querySelectorAll('[data-sr]').forEach(b => b.addEventListener('click', () => {
           toggleReaction(room, msgId, b.dataset.sr);
           document.getElementById('msgActionSheet').classList.add('hidden');
         }));
+        const moreBtn = document.getElementById('sheetBtnReactMore');
+        if (moreBtn) moreBtn.addEventListener('click', () => {
+          document.getElementById('msgActionSheet').classList.add('hidden');
+          openReactMoreModal(msgId);
+        });
         document.getElementById('sheetBtnEdit').classList.toggle('hidden', !(isMe && !msg.media_type));
         document.getElementById('sheetBtnUnsend').classList.toggle('hidden', !isMe);
         document.getElementById('msgActionSheet').classList.remove('hidden');
@@ -1502,7 +1565,7 @@
         const fromOther = msg.sender_id !== currentUser?.id;
         if (fromOther) {
           playNotifSound();
-          const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : msg.text);
+          const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : parseReplyText(msg.text).body);
           showBrowserNotif(msg.sender_name || 'Kache', preview, msg.room_id);
           if (!isViewingRoom(msg.room_id)) {
             unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
@@ -1605,7 +1668,7 @@
                 if (isViewingRoom(room.id)) {
                   markRoomMessagesSeen(room);
                 } else {
-                  const preview = lastNew.media_type === 'image' ? 'Sent a photo' : (lastNew.media_type === 'voice' ? 'Sent a voice note' : lastNew.text);
+                  const preview = lastNew.media_type === 'image' ? 'Sent a photo' : (lastNew.media_type === 'voice' ? 'Sent a voice note' : parseReplyText(lastNew.text).body);
                   showBrowserNotif(lastNew.sender_name || 'Kache', preview, room.id);
                   unreadMap[room.id] = latest.filter(m => m.sender_id !== currentUser.id && !m.seen_at).length;
                   markRoomMessagesDelivered(room);
@@ -1721,6 +1784,13 @@
         if (openMobile && window.innerWidth < 768) {
           sidebar.classList.add('mobile-hidden');
           chatPane.classList.remove('mobile-hidden');
+          try {
+            if (!history.state || history.state.view !== 'chat') {
+              history.pushState({ view: 'chat', roomId }, '');
+            } else {
+              history.replaceState({ view: 'chat', roomId }, '');
+            }
+          } catch (e) {}
         }
         cleanupExpiredMedia(room);
         markRoomMessagesSeen(room);
@@ -1761,8 +1831,9 @@
       async function sendMessage({ text = '', media_type = null, media_url = null, audio_duration = null, fileBlob = null, fileExt = 'jpg', contentType = null }) {
         const room = getActiveRoom();
         if (!room) { showToast('Select a chat first!'); return; }
-        const trimmed = text.trim();
-        if (!trimmed && !media_url && !fileBlob) return;
+        const rawTrimmed = text.trim();
+        if (!rawTrimmed && !media_url && !fileBlob) return;
+        const trimmed = (!media_type && replyTarget) ? encodeReplyText(replyTarget, rawTrimmed) : rawTrimmed;
 
         let finalUrl = media_url;
         if (!isDemo && supa && fileBlob) {
@@ -1783,6 +1854,9 @@
         }
 
         messageInput.value = '';
+        if (window.innerWidth < 768 && !chatPane.classList.contains('mobile-hidden')) {
+          messageInput.focus();
+        }
         replyTarget = null;
         replyBar.classList.add('hidden');
         emojiPicker.classList.add('hidden');
@@ -2103,18 +2177,20 @@
         const msg = room.messages.find(x => x.id === editTargetMsgId);
         if (!msg) return;
         const oldText = msg.text;
-        msg.text = newText;
+        const parsedOld = parseReplyText(oldText || '');
+        const finalEditedText = parsedOld.reply ? encodeReplyText(parsedOld.reply, newText) : newText;
+        msg.text = finalEditedText;
         document.getElementById('editMsgModal').classList.add('hidden');
         renderApp();
         if (!isDemo && supa) {
-          const { data: updRows, error } = await supa.from('chat_messages').update({ text: newText }).eq('id', msg.id).select();
+          const { data: updRows, error } = await supa.from('chat_messages').update({ text: finalEditedText }).eq('id', msg.id).select();
           if (error || !updRows || updRows.length === 0) {
             msg.text = oldText;
             renderApp();
             showToast('Edit failed: run update SQL policy');
             return;
           }
-          sendLiveEvent('upd_msg', { msg: { id: msg.id, room_id: room.id, text: newText } });
+          sendLiveEvent('upd_msg', { msg: { id: msg.id, room_id: room.id, text: finalEditedText } });
         }
         editTargetMsgId = null;
         showToast('Message edited');
@@ -2175,8 +2251,13 @@
       messageInput.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPendingPhotoOrText(false); }
       });
-      document.getElementById('btnSendOrLike').addEventListener('click', () => {
+      const btnSendOrLikeEl = document.getElementById('btnSendOrLike');
+      // Prevent tapping Send from blurring input & closing mobile keyboard!
+      btnSendOrLikeEl.addEventListener('pointerdown', e => { e.preventDefault(); });
+      btnSendOrLikeEl.addEventListener('mousedown', e => { e.preventDefault(); });
+      btnSendOrLikeEl.addEventListener('click', () => {
         sendPendingPhotoOrText(true);
+        messageInput.focus();
       });
 
       document.getElementById('emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center">${e}</button>`).join('');
@@ -2187,12 +2268,22 @@
       document.getElementById('btnCloseEmoji').addEventListener('click', () => emojiPicker.classList.add('hidden'));
       document.getElementById('btnCancelReply').addEventListener('click', () => { replyTarget = null; replyBar.classList.add('hidden'); });
 
-      // Photo upload with instant preview bar & auto-compression
-      document.getElementById('btnAttachImage').addEventListener('click', () => document.getElementById('imageFileInput').click());
-      document.getElementById('btnCancelPhoto').addEventListener('click', clearPendingPhoto);
-      document.getElementById('btnSendPhotoNow').addEventListener('click', () => sendPendingPhotoOrText(false));
-      document.getElementById('imageFileInput').addEventListener('change', e => {
-        const file = e.target.files[0];
+      function openReactMoreModal(msgId) {
+        reactMoreTargetMsgId = msgId;
+        const grid = document.getElementById('reactMoreGrid');
+        grid.innerHTML = EMOJIS.slice(0, 70).map(e => `<button type="button" data-rm-pick="${e}" class="w-9 h-9 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">${e}</button>`).join('');
+        grid.querySelectorAll('[data-rm-pick]').forEach(b => b.addEventListener('click', () => {
+          document.getElementById('reactMoreModal').classList.add('hidden');
+          if (reactMoreTargetMsgId) toggleReaction(getActiveRoom(), reactMoreTargetMsgId, b.dataset.rmPick);
+        }));
+        document.getElementById('reactMoreModal').classList.remove('hidden');
+      }
+      document.getElementById('btnCloseReactMore').addEventListener('click', () => document.getElementById('reactMoreModal').classList.add('hidden'));
+      document.getElementById('reactMoreModal').addEventListener('click', e => {
+        if (e.target.id === 'reactMoreModal') e.target.classList.add('hidden');
+      });
+
+      function handlePickedImageFile(file) {
         if (!file) return;
         showToast('Preparing photo preview...');
         compressImageFile(file).then(compressed => {
@@ -2214,6 +2305,21 @@
           };
           r.readAsDataURL(compressed);
         });
+      }
+
+      // Direct Camera Capture button
+      document.getElementById('btnCameraCapture').addEventListener('click', () => document.getElementById('cameraFileInput').click());
+      document.getElementById('cameraFileInput').addEventListener('change', e => {
+        handlePickedImageFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Photo upload with instant preview bar & auto-compression
+      document.getElementById('btnAttachImage').addEventListener('click', () => document.getElementById('imageFileInput').click());
+      document.getElementById('btnCancelPhoto').addEventListener('click', clearPendingPhoto);
+      document.getElementById('btnSendPhotoNow').addEventListener('click', () => sendPendingPhotoOrText(false));
+      document.getElementById('imageFileInput').addEventListener('change', e => {
+        handlePickedImageFile(e.target.files[0]);
         e.target.value = '';
       });
 
@@ -2333,9 +2439,32 @@
         confirmAction = null;
       });
 
-      // Mobile nav & info
+      // Mobile nav & info (hardware/gesture Back returns to chat list instead of closing app!)
+      function goBackToMobileList() {
+        chatPane.classList.add('mobile-hidden');
+        sidebar.classList.remove('mobile-hidden');
+        renderApp();
+      }
       document.getElementById('btnBackMobile').addEventListener('click', () => {
-        chatPane.classList.add('mobile-hidden'); sidebar.classList.remove('mobile-hidden');
+        if (history.state && history.state.view === 'chat') {
+          history.back();
+        } else {
+          goBackToMobileList();
+        }
+      });
+      window.addEventListener('popstate', () => {
+        // Close any open modal first on Back press
+        const modalIds = ['lightboxModal', 'reactMoreModal', 'msgActionSheet', 'editMsgModal', 'avatarModal', 'newChatModal', 'confirmModal'];
+        for (const id of modalIds) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            return;
+          }
+        }
+        if (window.innerWidth < 768 && !chatPane.classList.contains('mobile-hidden')) {
+          goBackToMobileList();
+        }
       });
       document.getElementById('btnToggleInfo').addEventListener('click', () => {
         if (window.innerWidth >= 1024) { infoPanel.classList.toggle('lg:flex'); infoPanel.classList.toggle('hidden'); }
