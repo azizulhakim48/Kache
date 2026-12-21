@@ -823,6 +823,16 @@
                     sendLiveEvent('new_msg', { msg: data });
                   }
                 } catch (e) {}
+                // Dismiss notification so Android Direct Reply spinner stops immediately!
+                try {
+                  const nid = event.notification && event.notification.id;
+                  if (nid !== undefined && nid !== null) {
+                    await LocalNotif.cancel({ notifications: [{ id: nid }] });
+                    if (LocalNotif.removeDeliveredNotifications) {
+                      await LocalNotif.removeDeliveredNotifications({ notifications: [{ id: nid, tag: '' }] });
+                    }
+                  }
+                } catch (e) {}
                 return;
               }
 
@@ -889,6 +899,8 @@
               id,
               title: title || 'Kache',
               body: body || '',
+              smallIcon: 'ic_stat_kache',
+              iconColor: '#0084FF',
               channelId: isCall ? 'kache_calls' : 'kache_msgs',
               actionTypeId: isCall ? 'KACHE_CALL_ACTIONS' : 'KACHE_MSG_REPLY',
               extra: {

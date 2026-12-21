@@ -8,6 +8,10 @@
   "plugins": {
     "PushNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kache",
+      "iconColor": "#0084FF"
     }
   }
 }
