@@ -195,8 +195,9 @@
           <button data-filter="groups" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Groups</button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnNotifToggle" title="Enable Notifications & Sound" class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-[#0084FF] transition">
+          <button id="btnNotifToggle" title="Toggle Notifications" class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition">
             <svg id="iconBellOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <svg id="iconBellOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
           <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Private</span>
         </div>
@@ -536,6 +537,9 @@
       let broadcastChannel = null;
       let presenceChannel = null;
       let syncInterval = null;
+      let lastSeenInterval = null;
+      let notifMuted = false;
+      try { notifMuted = localStorage.getItem('kache_notif_off') === '1'; } catch (e) {}
       let onlineUserIds = new Set();
       let myHidden = false;
       let unreadMap = {}; // roomId -> unread count
@@ -623,13 +627,8 @@
             if (showFeedback) showToast('Push DB error: run push_subscriptions SQL first');
             return false;
           }
-          const bellBtn = document.getElementById('btnNotifToggle');
-          if (bellBtn) {
-            bellBtn.classList.add('bg-emerald-100', 'text-emerald-600', 'dark:bg-emerald-500/20', 'dark:text-emerald-400');
-            bellBtn.classList.remove('bg-slate-100', 'text-slate-500', 'dark:bg-slate-800');
-            bellBtn.title = 'Background Push Notifications ON';
-          }
-          if (showFeedback) showToast('Background Push Notifications ON!');
+          updateBellUI(true);
+          if (showFeedback) showToast('Notifications ON!');
           return true;
         } catch (err) {
           if (showFeedback) showToast('Push error: ' + (err?.message || 'Try again'));
@@ -639,6 +638,7 @@
 
       // Audio ping chime (works on both desktop & mobile once unlocked!)
       function playNotifSound() {
+        if (notifMuted) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
@@ -672,6 +672,7 @@
       }
 
       async function showBrowserNotif(title, body, roomId) {
+        if (notifMuted) return;
         // Always show in-app banner if not actively viewing that exact room
         if (roomId !== activeRoomId || document.visibilityState !== 'visible') {
           showInAppNotifBanner(title, body, roomId);
@@ -708,6 +709,47 @@
         const m = s.match(/^\[\[reply:([^|\]]+)\|([^\]]*)\]\]\n?([\s\S]*)$/);
         if (!m) return { reply: null, body: s };
         return { reply: { sender: m[1].trim(), text: m[2].trim() }, body: m[3] };
+      }
+
+      function updateBellUI(isOn) {
+        const btn = document.getElementById('btnNotifToggle');
+        const onIcon = document.getElementById('iconBellOn');
+        const offIcon = document.getElementById('iconBellOff');
+        if (!btn || !onIcon || !offIcon) return;
+        onIcon.classList.toggle('hidden', !isOn);
+        offIcon.classList.toggle('hidden', isOn);
+        if (isOn) {
+          btn.className = 'w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 flex items-center justify-center transition';
+          btn.title = 'Notifications ON (Tap to mute)';
+        } else {
+          btn.className = 'w-6 h-6 rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center transition';
+          btn.title = 'Notifications OFF (Tap to enable)';
+        }
+      }
+
+      async function updateMyLastSeen() {
+        if (isDemo || !supa || !currentUser) return;
+        const now = new Date().toISOString();
+        const me = profiles.find(p => p.id === currentUser.id);
+        if (me) me.last_seen = now;
+        try {
+          await supa.from('profiles').update({ last_seen: now }).eq('id', currentUser.id);
+        } catch (e) {}
+      }
+
+      function formatLastActive(iso) {
+        if (!iso) return 'Offline';
+        const ts = new Date(iso).getTime();
+        if (isNaN(ts)) return 'Offline';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return 'Active just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `Active ${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `Active ${diffHr}h ago`;
+        const diffDay = Math.floor(diffHr / 24);
+        if (diffDay < 7) return `Active ${diffDay}d ago`;
+        return 'Active ' + new Date(ts).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
       }
 
       function escapeHtml(s) {
@@ -1066,9 +1108,10 @@
 
         headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline, room.is_group ? null : (otherMem?.avatar_url || getAvatarUrlById(otherMem?.id)));
         headerTitle.textContent = rName;
+        const otherProf = otherMem ? (profiles.find(p => p.id === otherMem.id) || otherMem) : null;
         headerStatus.textContent = room.is_group
           ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
-          : (headerOnline ? 'Active now' : 'Offline');
+          : (headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen));
         headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
 
         ['btnSearchInChat','btnToggleInfo','btnAttachImage','btnCameraCapture','btnVoiceNote','btnSendOrLike'].forEach(id => {
@@ -1531,7 +1574,9 @@
       }
 
       // Re-track presence when returning to tab
+      window.addEventListener('beforeunload', () => { updateMyLastSeen(); });
       document.addEventListener('visibilitychange', () => {
+        updateMyLastSeen();
         if (document.visibilityState === 'visible') {
           if (presenceChannel && currentUser) {
             presenceChannel.track({ user_id: currentUser.id, online_at: new Date().toISOString() }).catch(() => {});
@@ -1711,7 +1756,8 @@
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
-          let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
+          let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
+          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, avatar_url').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
           if (profRes.error) throw profRes.error;
@@ -1760,9 +1806,14 @@
           startGlobalMessagesChannel();
           startBroadcastBus();
           startSyncLoop();
-          if (('Notification' in window) && Notification.permission === 'granted') {
-            subscribeToWebPush(false);
-          }
+          updateMyLastSeen();
+          if (lastSeenInterval) clearInterval(lastSeenInterval);
+          lastSeenInterval = setInterval(() => {
+            if (document.visibilityState === 'visible') updateMyLastSeen();
+          }, 60000);
+          const pushActive = !notifMuted && ('Notification' in window) && Notification.permission === 'granted';
+          updateBellUI(pushActive);
+          if (pushActive) subscribeToWebPush(false);
           rooms.forEach(r => markRoomMessagesDelivered(r));
           if (activeRoomId) {
             cleanupExpiredMedia(getActiveRoom());
@@ -2021,6 +2072,7 @@
       document.getElementById('btnEnterDemo').addEventListener('click', startDemo);
       document.getElementById('btnLogout').addEventListener('click', async () => {
         if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+        if (lastSeenInterval) { clearInterval(lastSeenInterval); lastSeenInterval = null; }
         if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
         if (broadcastChannel) { await broadcastChannel.unsubscribe(); broadcastChannel = null; }
         if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
@@ -2119,6 +2171,7 @@
               }
             } catch (e) {}
             if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+        if (lastSeenInterval) { clearInterval(lastSeenInterval); lastSeenInterval = null; }
             if (globalChannel) { await globalChannel.unsubscribe(); globalChannel = null; }
             if (broadcastChannel) { await broadcastChannel.unsubscribe(); broadcastChannel = null; }
             if (presenceChannel) { await presenceChannel.unsubscribe(); presenceChannel = null; onlineUserIds.clear(); }
@@ -2199,10 +2252,36 @@
       // Controls
       document.getElementById('btnNotifToggle').addEventListener('click', async () => {
         unlockAudio();
-        playNotifSound();
-        const ok = await subscribeToWebPush(true);
-        if (!ok && ('Notification' in window) && Notification.permission !== 'granted') {
-          showToast('Allow notifications in browser settings!');
+        const isCurrentlyOn = !notifMuted && ('Notification' in window) && Notification.permission === 'granted';
+        if (isCurrentlyOn) {
+          notifMuted = true;
+          try { localStorage.setItem('kache_notif_off', '1'); } catch (e) {}
+          updateBellUI(false);
+          if (!isDemo && supa && 'serviceWorker' in navigator) {
+            try {
+              const reg = await navigator.serviceWorker.ready;
+              const sub = await reg.pushManager.getSubscription();
+              if (sub) {
+                const ep = sub.endpoint;
+                await sub.unsubscribe();
+                await supa.from('push_subscriptions').delete().eq('endpoint', ep);
+              }
+            } catch (e) {}
+          }
+          showToast('Notifications OFF');
+        } else {
+          notifMuted = false;
+          try { localStorage.setItem('kache_notif_off', '0'); } catch (e) {}
+          playNotifSound();
+          const ok = await subscribeToWebPush(true);
+          if (!ok) {
+            if (('Notification' in window) && Notification.permission !== 'granted') {
+              updateBellUI(false);
+              showToast('Allow notifications in browser settings!');
+            } else {
+              updateBellUI(true);
+            }
+          }
         }
       });
 
@@ -2662,6 +2741,7 @@
 
       // Boot
       applyTheme();
+      updateBellUI(!notifMuted && ('Notification' in window) && Notification.permission === 'granted');
       if (supa) {
         supa.auth.getSession().then(async ({ data }) => {
           if (data && data.session) {
