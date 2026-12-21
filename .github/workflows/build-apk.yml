@@ -43,6 +43,63 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
 
+      - name: Apply Kache App Logo as Android Launcher Icon
+        run: |
+          if [ -f icon-512.png ]; then
+            pip install -q pillow
+            python3 - << 'PYEOF'
+            import os
+            from PIL import Image, ImageDraw
+
+            src = Image.open("icon-512.png").convert("RGBA")
+            res_dir = "android/app/src/main/res"
+
+            legacy_sizes = {
+                "mipmap-mdpi": 48,
+                "mipmap-hdpi": 72,
+                "mipmap-xhdpi": 96,
+                "mipmap-xxhdpi": 144,
+                "mipmap-xxxhdpi": 192,
+            }
+            fg_sizes = {
+                "mipmap-mdpi": 108,
+                "mipmap-hdpi": 162,
+                "mipmap-xhdpi": 216,
+                "mipmap-xxhdpi": 324,
+                "mipmap-xxxhdpi": 432,
+            }
+
+            for folder, sz in legacy_sizes.items():
+                d = os.path.join(res_dir, folder)
+                os.makedirs(d, exist_ok=True)
+                img = src.resize((sz, sz), Image.LANCZOS)
+                img.save(os.path.join(d, "ic_launcher.png"))
+
+                mask = Image.new("L", (sz, sz), 0)
+                draw = ImageDraw.Draw(mask)
+                draw.ellipse((0, 0, sz - 1, sz - 1), fill=255)
+                round_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+                round_img.paste(img, (0, 0), mask)
+                round_img.save(os.path.join(d, "ic_launcher_round.png"))
+
+            for folder, sz in fg_sizes.items():
+                d = os.path.join(res_dir, folder)
+                os.makedirs(d, exist_ok=True)
+                canvas = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+                inner = int(sz * 0.72)
+                fg_icon = src.resize((inner, inner), Image.LANCZOS)
+                off = (sz - inner) // 2
+                canvas.paste(fg_icon, (off, off), fg_icon)
+                canvas.save(os.path.join(d, "ic_launcher_foreground.png"))
+
+            bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+            os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
+            with open(bg_xml, "w", encoding="utf-8") as f:
+                f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0084FF</color>\n</resources>\n')
+            print("Kache launcher icons applied!")
+            PYEOF
+          fi
+
       - name: Add Camera, Mic, Notification & Audio permissions
         run: |
           python3 - << 'PYEOF'
