@@ -1341,15 +1341,15 @@
               ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`
               : `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
             const pillCls = isMissed
-              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/50'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700';
-            const iconCls = isMissed ? 'text-rose-500' : 'text-emerald-500';
-            return `<div class="flex flex-col items-center my-2">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium shadow-sm ${pillCls}">
+              ? 'bg-rose-50/70 dark:bg-rose-950/25 text-rose-500/90 dark:text-rose-400/85 border border-rose-200/60 dark:border-rose-900/40'
+              : 'bg-slate-100/75 dark:bg-slate-800/65 text-slate-500 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60';
+            const iconCls = isMissed ? 'text-rose-400' : 'text-emerald-500/85';
+            return `<div class="flex justify-center my-1.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-normal ${pillCls}">
                 <span class="${iconCls}">${iconSvg}</span>
                 <span>${escapeHtml(title)}</span>
+                <span class="opacity-60">• ${formatTime(m.created_at)}</span>
               </div>
-              <span class="mt-0.5 text-[10px] text-slate-400">${fmtTime(m.created_at)}</span>
             </div>`;
           }
           const isMe = m.sender_id === currentUser.id;
