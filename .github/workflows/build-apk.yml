@@ -100,7 +100,7 @@ jobs:
           os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
           with open(bg_xml, "w", encoding="utf-8") as f:
               f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0084FF</color>\n</resources>\n')
-          # Monochrome white chat-bubble icon for Android notification bar (no more yellow "i"!)
+
           stat_dir = os.path.join(res_dir, "drawable")
           os.makedirs(stat_dir, exist_ok=True)
           stat = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
@@ -111,7 +111,146 @@ jobs:
           print("Kache launcher & notification icons applied successfully!")
           PYEOF
 
-      - name: Add Camera, Mic, Notification & Audio permissions
+      - name: Add Android Bubbles Support (Native Java Plugin + BubbleActivity)
+        run: |
+          mkdir -p android/app/src/main/java/com/hakim/kache
+
+          cat << 'JAVAEOF' > android/app/src/main/java/com/hakim/kache/BubbleActivity.java
+          package com.hakim.kache;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class BubbleActivity extends BridgeActivity {
+          }
+          JAVAEOF
+
+          cat << 'JAVAEOF' > android/app/src/main/java/com/hakim/kache/KacheBubblePlugin.java
+          package com.hakim.kache;
+
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.os.Build;
+
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.app.Person;
+          import androidx.core.content.pm.ShortcutInfoCompat;
+          import androidx.core.content.pm.ShortcutManagerCompat;
+          import androidx.core.graphics.drawable.IconCompat;
+
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "KacheBubble")
+          public class KacheBubblePlugin extends Plugin {
+              private static final String CHANNEL_ID = "kache_bubbles";
+
+              @PluginMethod
+              public void showBubble(PluginCall call) {
+                  Context ctx = getContext();
+                  String title = call.getString("title", "Kache");
+                  String body = call.getString("body", "New message");
+                  String roomId = call.getString("roomId", "default_room");
+                  int notifId = Math.abs(roomId.hashCode());
+
+                  NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm == null) {
+                      call.reject("NotificationManager unavailable");
+                      return;
+                  }
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Chat Bubbles", NotificationManager.IMPORTANCE_HIGH);
+                      ch.setDescription("Floating chat bubbles for Kache messages");
+                      ch.enableVibration(true);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          ch.setAllowBubbles(true);
+                      }
+                      nm.createNotificationChannel(ch);
+                  }
+
+                  IconCompat bubbleIcon = IconCompat.createWithResource(ctx, R.mipmap.ic_launcher);
+                  IconCompat smallIcon = IconCompat.createWithResource(ctx, R.drawable.ic_stat_kache);
+
+                  String shortcutId = "kache_chat_" + notifId;
+                  Intent shortcutIntent = new Intent(ctx, MainActivity.class);
+                  shortcutIntent.setAction(Intent.ACTION_VIEW);
+                  shortcutIntent.putExtra("room_id", roomId);
+
+                  Person sender = new Person.Builder()
+                      .setName(title)
+                      .setIcon(bubbleIcon)
+                      .setImportant(true)
+                      .build();
+
+                  ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(ctx, shortcutId)
+                      .setShortLabel(title)
+                      .setLongLived(true)
+                      .setIcon(bubbleIcon)
+                      .setIntent(shortcutIntent)
+                      .setPerson(sender)
+                      .build();
+                  ShortcutManagerCompat.pushDynamicShortcut(ctx, shortcut);
+
+                  Intent target = new Intent(ctx, BubbleActivity.class);
+                  target.setAction(Intent.ACTION_VIEW);
+                  target.putExtra("room_id", roomId);
+                  int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                      piFlags |= PendingIntent.FLAG_MUTABLE;
+                  }
+                  PendingIntent bubbleIntent = PendingIntent.getActivity(ctx, notifId, target, piFlags);
+
+                  NotificationCompat.BubbleMetadata bubbleData =
+                      new NotificationCompat.BubbleMetadata.Builder(bubbleIntent, bubbleIcon)
+                          .setDesiredHeight(600)
+                          .setAutoExpandBubble(false)
+                          .setSuppressNotification(false)
+                          .build();
+
+                  NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(sender)
+                      .addMessage(body, System.currentTimeMillis(), sender);
+
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                      .setSmallIcon(smallIcon)
+                      .setColor(Color.parseColor("#0084FF"))
+                      .setContentTitle(title)
+                      .setContentText(body)
+                      .setStyle(style)
+                      .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                      .setShortcutId(shortcutId)
+                      .setBubbleMetadata(bubbleData)
+                      .setAutoCancel(true)
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setContentIntent(bubbleIntent);
+
+                  nm.notify(notifId, builder.build());
+                  call.resolve();
+              }
+          }
+          JAVAEOF
+
+          cat << 'JAVAEOF' > android/app/src/main/java/com/hakim/kache/MainActivity.java
+          package com.hakim.kache;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(KacheBubblePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVAEOF
+
+      - name: Add Camera, Mic, Notification, Audio permissions & BubbleActivity to Manifest
         run: |
           python3 - << 'PYEOF'
           p = "android/app/src/main/AndroidManifest.xml"
@@ -129,6 +268,19 @@ jobs:
           missing = [x for x in perms if x not in txt]
           if missing:
               txt = txt.replace("<application", "\n    ".join(missing) + "\n\n    <application", 1)
+
+          bubble_act = """
+              <activity
+                  android:name=".BubbleActivity"
+                  android:allowEmbedded="true"
+                  android:documentLaunchMode="always"
+                  android:resizeableActivity="true"
+                  android:exported="false"
+                  android:theme="@style/AppTheme.NoActionBar" />
+          """
+          if "BubbleActivity" not in txt:
+              txt = txt.replace("</application>", bubble_act + "\n    </application>", 1)
+
           with open(p, "w", encoding="utf-8") as f:
               f.write(txt)
           PYEOF
