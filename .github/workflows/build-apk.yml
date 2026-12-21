@@ -1,0 +1,85 @@
+name: Build Kache Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web assets (www)
+        run: |
+          mkdir -p www
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+          [ -f icon-192.png ] && cp icon-192.png www/ || true
+          [ -f icon-512.png ] && cp icon-512.png www/ || true
+
+      - name: Install Capacitor packages
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        run: |
+          npx cap add android
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+
+      - name: Add Camera, Mic, Notification & Audio permissions
+        run: |
+          python3 - << 'PYEOF'
+          p = "android/app/src/main/AndroidManifest.xml"
+          with open(p, "r", encoding="utf-8") as f:
+              txt = f.read()
+          perms = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.CAMERA" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.VIBRATE" />',
+              '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+          ]
+          missing = [x for x in perms if x not in txt]
+          if missing:
+              txt = txt.replace("<application", "\n    ".join(missing) + "\n\n    <application", 1)
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(txt)
+          PYEOF
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Kache.apk
+
+      - name: Upload Kache.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kache-APK
+          path: Kache.apk
+          retention-days: 30
