@@ -46,7 +46,7 @@ jobs:
       - name: Apply Kache App Logo as Android Launcher Icon
         run: |
           if [ -f icon-512.png ]; then
-            pip install -q pillow
+            python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages -q pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
             python3 - << 'PYEOF'
             import os
             from PIL import Image, ImageDraw
@@ -75,6 +75,7 @@ jobs:
                 img = src.resize((sz, sz), Image.LANCZOS)
                 img.save(os.path.join(d, "ic_launcher.png"))
 
+                # Circular mask for round launcher icon
                 mask = Image.new("L", (sz, sz), 0)
                 draw = ImageDraw.Draw(mask)
                 draw.ellipse((0, 0, sz - 1, sz - 1), fill=255)
@@ -85,6 +86,7 @@ jobs:
             for folder, sz in fg_sizes.items():
                 d = os.path.join(res_dir, folder)
                 os.makedirs(d, exist_ok=True)
+                # Fit Kache artwork inside 68% safe zone so adaptive mask never crops text
                 canvas = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
                 inner = int(sz * 0.72)
                 fg_icon = src.resize((inner, inner), Image.LANCZOS)
