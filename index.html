@@ -772,6 +772,30 @@
         return { reply: { sender: m[1].trim(), text: m[2].trim() }, body: m[3] };
       }
 
+      function parseCallLogText(raw) {
+        const s = String(raw || '').trim();
+        const m = s.match(/^\[\[call:(audio|video)\|(\d+)(?:\|(\w+))?\]\]$/);
+        if (!m) return null;
+        return { mode: m[1], duration: parseInt(m[2], 10) || 0, status: m[3] || 'ended' };
+      }
+      function formatCallDurationHuman(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return m > 0 ? `${h}h ${m}m ${r}s` : `${h}h ${r}s`;
+        if (m > 0) return r > 0 ? `${m}m ${r}s` : `${m}m`;
+        return `${r}s`;
+      }
+      function formatCallPreview(cl) {
+        if (!cl) return '';
+        const icon = cl.mode === 'video' ? '📹' : '📞';
+        const label = cl.mode === 'video' ? 'Video call' : 'Audio call';
+        if (cl.status === 'missed') return `${icon} Missed ${label.toLowerCase()}`;
+        if (cl.status === 'declined') return `${icon} Declined ${label.toLowerCase()}`;
+        return `${icon} ${label} • ${formatCallDurationHuman(cl.duration)}`;
+      }
+
       function updateBellUI(isOn) {
         const btn = document.getElementById('btnNotifToggle');
         const onIcon = document.getElementById('iconBellOn');
@@ -1119,7 +1143,7 @@
               const pfx = last.sender_id === currentUser.id ? 'You: ' : (r.is_group ? `${(last.sender_name || '').split(' ')[0]}: ` : '');
               if (last.media_type === 'image') prev = `${pfx}Sent a photo`;
               else if (last.media_type === 'voice') prev = `${pfx}Voice (${last.audio_duration || '0:02'})`;
-              else prev = `${pfx}${parseReplyText(last.text || '').body}`;
+              else { const _cl = parseCallLogText(last.text || ''); prev = _cl ? formatCallPreview(_cl) : `${pfx}${parseReplyText(last.text || '').body}`; }
             }
             const active = r.id === activeRoomId;
             const isOnline = r.is_group
@@ -1306,6 +1330,28 @@
         }
 
         const html = visibleMsgs.map(m => {
+          const callLog = parseCallLogText(m.text || '');
+          if (callLog) {
+            const isVideo = callLog.mode === 'video';
+            const isMissed = callLog.status === 'missed' || callLog.status === 'declined';
+            const title = isMissed
+              ? (callLog.status === 'missed' ? (isVideo ? 'Missed video call' : 'Missed audio call') : (isVideo ? 'Declined video call' : 'Declined audio call'))
+              : `${isVideo ? 'Video call' : 'Audio call'} • ${formatCallDurationHuman(callLog.duration)}`;
+            const iconSvg = isVideo
+              ? `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`
+              : `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+            const pillCls = isMissed
+              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/50'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700';
+            const iconCls = isMissed ? 'text-rose-500' : 'text-emerald-500';
+            return `<div class="flex flex-col items-center my-2">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium shadow-sm ${pillCls}">
+                <span class="${iconCls}">${iconSvg}</span>
+                <span>${escapeHtml(title)}</span>
+              </div>
+              <span class="mt-0.5 text-[10px] text-slate-400">${fmtTime(m.created_at)}</span>
+            </div>`;
+          }
           const isMe = m.sender_id === currentUser.id;
           if (term && (m.text || '').toLowerCase().includes(term)) matchCount++;
           const parsed = parseReplyText(m.text || '');
@@ -1679,7 +1725,7 @@
         const fromOther = msg.sender_id !== currentUser?.id;
         if (fromOther) {
           playNotifSound();
-          const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : parseReplyText(msg.text).body);
+          const _clMsg = parseCallLogText(msg.text || ''); const preview = msg.media_type === 'image' ? 'Sent a photo' : (msg.media_type === 'voice' ? 'Sent a voice note' : (_clMsg ? formatCallPreview(_clMsg) : parseReplyText(msg.text).body));
           showBrowserNotif(msg.sender_name || 'Kache', preview, msg.room_id);
           if (!isViewingRoom(msg.room_id)) {
             unreadMap[msg.room_id] = (unreadMap[msg.room_id] || 0) + 1;
@@ -1783,7 +1829,7 @@
                 if (isViewingRoom(room.id)) {
                   markRoomMessagesSeen(room);
                 } else {
-                  const preview = lastNew.media_type === 'image' ? 'Sent a photo' : (lastNew.media_type === 'voice' ? 'Sent a voice note' : parseReplyText(lastNew.text).body);
+                  const _clNew = parseCallLogText(lastNew.text || ''); const preview = lastNew.media_type === 'image' ? 'Sent a photo' : (lastNew.media_type === 'voice' ? 'Sent a voice note' : (_clNew ? formatCallPreview(_clNew) : parseReplyText(lastNew.text).body));
                   showBrowserNotif(lastNew.sender_name || 'Kache', preview, room.id);
                   unreadMap[room.id] = latest.filter(m => m.sender_id !== currentUser.id && !m.seen_at).length;
                   markRoomMessagesDelivered(room);
@@ -2842,6 +2888,7 @@
       let callTimerInt = null;
       let callRingTimeout = null;
       let callStartTs = 0;
+      const loggedCallIds = new Set();
       let isMicMuted = false;
       let isCamOff = false;
       let facingMode = 'user';
@@ -2952,7 +2999,41 @@
         btnCallCam.classList.remove('bg-rose-600/80');
       }
 
-      async function cleanupCall(toastMsg) {
+      async function logCallSummaryMessage(callSnap, statusOverride) {
+        if (!callSnap || callSnap.direction !== 'out' || !callSnap.roomId || isDemo || !supa || !currentUser) return;
+        if (loggedCallIds.has(callSnap.callId)) return;
+        loggedCallIds.add(callSnap.callId);
+        const durSec = callStartTs > 0 ? Math.max(1, Math.round((Date.now() - callStartTs) / 1000)) : 0;
+        const finalStatus = statusOverride || (durSec > 0 ? 'ended' : 'missed');
+        const marker = finalStatus === 'ended'
+          ? `[[call:${callSnap.mode}|${durSec}]]`
+          : `[[call:${callSnap.mode}|0|${finalStatus}]]`;
+        const row = {
+          room_id: callSnap.roomId,
+          sender_id: currentUser.id,
+          sender_name: currentUser.display_name || currentUser.email?.split('@')[0] || 'User',
+          text: marker,
+          media_type: null
+        };
+        try {
+          const { data, error } = await supa.from('chat_messages').insert(row).select('*').single();
+          if (!error && data) {
+            const target = rooms.find(r => r.id === callSnap.roomId);
+            if (target && !target.messages.some(m => m.id === data.id)) {
+              target.messages.push(data);
+              renderApp();
+            }
+            sendLiveEvent('new_msg', { msg: data });
+          }
+        } catch (e) {}
+      }
+
+      async function cleanupCall(toastMsg, logStatus) {
+        const snap = activeCall ? { ...activeCall } : null;
+        if (snap && snap.direction === 'out') {
+          logCallSummaryMessage(snap, logStatus);
+        }
+        callStartTs = 0;
         stopRingtone();
         stopCallTimer();
         if (callRingTimeout) { clearTimeout(callRingTimeout); callRingTimeout = null; }
@@ -3098,7 +3179,7 @@
         callRingTimeout = setTimeout(() => {
           if (activeCall && activeCall.state === 'ringing') {
             sendCallSignal({ type: 'call_end', callId: activeCall.callId, toId: activeCall.peerId });
-            cleanupCall('No answer');
+            cleanupCall('No answer', 'missed');
           }
         }, 35000);
       }
@@ -3175,7 +3256,7 @@
         }
 
         if (type === 'call_reject') {
-          cleanupCall(reason === 'busy' ? 'User is busy on another call' : 'Call declined');
+          cleanupCall(reason === 'busy' ? 'User is busy on another call' : 'Call declined', 'declined');
           return;
         }
 
