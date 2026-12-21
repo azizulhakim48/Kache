@@ -43,64 +43,65 @@ jobs:
             cp google-services.json android/app/google-services.json
           fi
 
+      - name: Install Pillow for icon generation
+        run: python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages -q pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+
       - name: Apply Kache App Logo as Android Launcher Icon
         run: |
-          if [ -f icon-512.png ]; then
-            python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages -q pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
-            python3 - << 'PYEOF'
-            import os
-            from PIL import Image, ImageDraw
+          python3 - << 'PYEOF'
+          import os
+          if not os.path.exists("icon-512.png"):
+              print("icon-512.png not found, skipping icon step")
+              raise SystemExit(0)
+          from PIL import Image, ImageDraw
 
-            src = Image.open("icon-512.png").convert("RGBA")
-            res_dir = "android/app/src/main/res"
+          src = Image.open("icon-512.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
 
-            legacy_sizes = {
-                "mipmap-mdpi": 48,
-                "mipmap-hdpi": 72,
-                "mipmap-xhdpi": 96,
-                "mipmap-xxhdpi": 144,
-                "mipmap-xxxhdpi": 192,
-            }
-            fg_sizes = {
-                "mipmap-mdpi": 108,
-                "mipmap-hdpi": 162,
-                "mipmap-xhdpi": 216,
-                "mipmap-xxhdpi": 324,
-                "mipmap-xxxhdpi": 432,
-            }
+          legacy_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
 
-            for folder, sz in legacy_sizes.items():
-                d = os.path.join(res_dir, folder)
-                os.makedirs(d, exist_ok=True)
-                img = src.resize((sz, sz), Image.LANCZOS)
-                img.save(os.path.join(d, "ic_launcher.png"))
+          for folder, sz in legacy_sizes.items():
+              d = os.path.join(res_dir, folder)
+              os.makedirs(d, exist_ok=True)
+              img = src.resize((sz, sz), Image.LANCZOS)
+              img.save(os.path.join(d, "ic_launcher.png"))
 
-                # Circular mask for round launcher icon
-                mask = Image.new("L", (sz, sz), 0)
-                draw = ImageDraw.Draw(mask)
-                draw.ellipse((0, 0, sz - 1, sz - 1), fill=255)
-                round_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-                round_img.paste(img, (0, 0), mask)
-                round_img.save(os.path.join(d, "ic_launcher_round.png"))
+              mask = Image.new("L", (sz, sz), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              round_img = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              round_img.paste(img, (0, 0), mask)
+              round_img.save(os.path.join(d, "ic_launcher_round.png"))
 
-            for folder, sz in fg_sizes.items():
-                d = os.path.join(res_dir, folder)
-                os.makedirs(d, exist_ok=True)
-                # Fit Kache artwork inside 68% safe zone so adaptive mask never crops text
-                canvas = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-                inner = int(sz * 0.72)
-                fg_icon = src.resize((inner, inner), Image.LANCZOS)
-                off = (sz - inner) // 2
-                canvas.paste(fg_icon, (off, off), fg_icon)
-                canvas.save(os.path.join(d, "ic_launcher_foreground.png"))
+          for folder, sz in fg_sizes.items():
+              d = os.path.join(res_dir, folder)
+              os.makedirs(d, exist_ok=True)
+              canvas = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              inner = int(sz * 0.72)
+              fg_icon = src.resize((inner, inner), Image.LANCZOS)
+              off = (sz - inner) // 2
+              canvas.paste(fg_icon, (off, off), fg_icon)
+              canvas.save(os.path.join(d, "ic_launcher_foreground.png"))
 
-            bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
-            os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
-            with open(bg_xml, "w", encoding="utf-8") as f:
-                f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0084FF</color>\n</resources>\n')
-            print("Kache launcher icons applied!")
-            PYEOF
-          fi
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
+          with open(bg_xml, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0084FF</color>\n</resources>\n')
+          print("Kache launcher icons applied successfully!")
+          PYEOF
 
       - name: Add Camera, Mic, Notification & Audio permissions
         run: |
