@@ -100,7 +100,15 @@ jobs:
           os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
           with open(bg_xml, "w", encoding="utf-8") as f:
               f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0084FF</color>\n</resources>\n')
-          print("Kache launcher icons applied successfully!")
+          # Monochrome white chat-bubble icon for Android notification bar (no more yellow "i"!)
+          stat_dir = os.path.join(res_dir, "drawable")
+          os.makedirs(stat_dir, exist_ok=True)
+          stat = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+          sd = ImageDraw.Draw(stat)
+          sd.rounded_rectangle((12, 14, 84, 68), radius=24, fill=(255, 255, 255, 255))
+          sd.polygon([(26, 66), (22, 84), (44, 68)], fill=(255, 255, 255, 255))
+          stat.save(os.path.join(stat_dir, "ic_stat_kache.png"))
+          print("Kache launcher & notification icons applied successfully!")
           PYEOF
 
       - name: Add Camera, Mic, Notification & Audio permissions
