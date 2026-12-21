@@ -1235,7 +1235,9 @@
         return onlineUserIds.has(uid);
       }
       function normalizePhone(val) {
-        return String(val || '').replace(/[^0-9]/g, '');
+        const bn = '০১২৩৪৫৬৭৮৯';
+        const ascii = String(val || '').replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+        return ascii.replace(/[^0-9]/g, '');
       }
       function phonesMatch(a, b) {
         const na = normalizePhone(a);
@@ -2965,13 +2967,34 @@
         upd();
       }
 
-      document.getElementById('btnFindByPhone').addEventListener('click', () => {
+      let livePhoneFetching = false;
+      async function refreshProfilesForSearch() {
+        if (isDemo || !supa || livePhoneFetching) return;
+        livePhoneFetching = true;
+        try {
+          let r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
+          if (r.error) r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
+          if (!r.error && Array.isArray(r.data)) profiles = r.data;
+        } catch (e) {}
+        livePhoneFetching = false;
+      }
+
+      document.getElementById('btnFindByPhone').addEventListener('click', async () => {
         const q = normalizePhone(document.getElementById('directPhoneSearch').value);
         if (q.length < 8) { showToast('Enter at least 8 digits of mobile number'); return; }
+        await refreshProfilesForSearch();
         renderDirectSearchResults(q);
       });
-      document.getElementById('directPhoneSearch').addEventListener('input', e => {
-        renderDirectSearchResults(normalizePhone(e.target.value));
+      document.getElementById('directPhoneSearch').addEventListener('input', async e => {
+        const q = normalizePhone(e.target.value);
+        renderDirectSearchResults(q);
+        if (q.length >= 10 && !isDemo && supa) {
+          const hasLocal = profiles.some(p => p.id !== currentUser?.id && phonesMatch(p.phone, q));
+          if (!hasLocal) {
+            await refreshProfilesForSearch();
+            renderDirectSearchResults(q);
+          }
+        }
       });
 
       document.getElementById('btnNewChat').addEventListener('click', () => {
