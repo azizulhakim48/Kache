@@ -1,0 +1,13 @@
+{
+  "appId": "com.hakim.kache",
+  "appName": "Kache",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

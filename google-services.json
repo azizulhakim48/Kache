@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "751795729814",
+    "project_id": "kach-729df",
+    "storage_bucket": "kach-729df.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:751795729814:android:fc7515e6459257d8b899b7",
+        "android_client_info": {
+          "package_name": "com.hakim.kache"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_lvbTCGnqcamkljZ_d-YfdOJX0TlNzHg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
