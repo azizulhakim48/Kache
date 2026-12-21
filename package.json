@@ -5,7 +5,9 @@
   "description": "Kache - Messenger-style chat & calling app (Built by Hakim)",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
     "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.2",
     "@capacitor/push-notifications": "^6.0.4"
   },
   "devDependencies": {

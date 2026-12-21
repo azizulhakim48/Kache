@@ -732,15 +732,194 @@
         notifBannerTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
       }
 
+      function isNativeApp() {
+        try {
+          if (window.Capacitor) {
+            if (typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return true;
+            const plat = typeof window.Capacitor.getPlatform === 'function' ? window.Capacitor.getPlatform() : '';
+            if (plat === 'android' || plat === 'ios') return true;
+          }
+          if (location.protocol === 'capacitor:' || location.protocol === 'ionic:') return true;
+        } catch (e) {}
+        return false;
+      }
+
+      let nativeReady = false;
+      let nativeNotifSeq = 1000;
+      let lastNativeCallNotifId = null;
+
+      function getNativePlugin(name) {
+        try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null; } catch (e) { return null; }
+      }
+
+      async function initNativeCapacitorFeatures() {
+        if (!isNativeApp() || nativeReady) return;
+        nativeReady = true;
+
+        const LocalNotif = getNativePlugin('LocalNotifications');
+        if (LocalNotif) {
+          try { await LocalNotif.requestPermissions(); } catch (e) {}
+          try {
+            await LocalNotif.createChannel({
+              id: 'kache_msgs',
+              name: 'Messages',
+              description: 'Real-time message notifications with direct reply',
+              importance: 5,
+              visibility: 1,
+              sound: 'default',
+              vibration: true
+            });
+            await LocalNotif.createChannel({
+              id: 'kache_calls',
+              name: 'Incoming Calls',
+              description: 'High-priority incoming audio & video call alerts',
+              importance: 5,
+              visibility: 1,
+              sound: 'default',
+              vibration: true
+            });
+          } catch (e) {}
+          try {
+            await LocalNotif.registerActionTypes({
+              types: [
+                {
+                  id: 'KACHE_MSG_REPLY',
+                  actions: [
+                    { id: 'reply', title: 'Reply', input: true, inputPlaceholder: 'Type a reply...' }
+                  ]
+                },
+                {
+                  id: 'KACHE_CALL_ACTIONS',
+                  actions: [
+                    { id: 'answer', title: '✅ Answer', foreground: true },
+                    { id: 'decline', title: '❌ Decline', destructive: true, foreground: false }
+                  ]
+                }
+              ]
+            });
+          } catch (e) {}
+          try {
+            LocalNotif.addListener('localNotificationActionPerformed', async (event) => {
+              const actionId = event.actionId;
+              const extra = (event.notification && event.notification.extra) || {};
+              const replyText = (event.inputValue || '').trim();
+
+              if (actionId === 'reply' && replyText && extra.room_id && supa && currentUser && !isDemo) {
+                const row = {
+                  room_id: extra.room_id,
+                  sender_id: currentUser.id,
+                  sender_name: currentUser.display_name || currentUser.email?.split('@')[0] || 'User',
+                  text: replyText,
+                  media_type: null
+                };
+                try {
+                  const { data, error } = await supa.from('chat_messages').insert(row).select('*').single();
+                  if (!error && data) {
+                    const target = rooms.find(r => r.id === extra.room_id);
+                    if (target && !target.messages.some(m => m.id === data.id)) {
+                      target.messages.push(data);
+                      renderApp();
+                    }
+                    sendLiveEvent('new_msg', { msg: data });
+                  }
+                } catch (e) {}
+                return;
+              }
+
+              if (actionId === 'answer') {
+                if (activeCall && activeCall.direction === 'in' && activeCall.state === 'incoming') {
+                  acceptIncomingCall();
+                }
+                return;
+              }
+
+              if (actionId === 'decline') {
+                const cur = activeCall;
+                if (cur) {
+                  cleanupCall();
+                  sendCallSignal({ type: 'call_reject', callId: cur.callId, toId: cur.peerId, reason: 'declined' });
+                }
+                return;
+              }
+
+              // Default body tap: open that chat room
+              if (extra.room_id && rooms.some(r => r.id === extra.room_id)) {
+                selectRoom(extra.room_id, true);
+              }
+            });
+          } catch (e) {}
+        }
+
+        // Native Android hardware/gesture Back button -> close modal or return to chat list!
+        const CapApp = getNativePlugin('App');
+        if (CapApp && CapApp.addListener) {
+          try {
+            CapApp.addListener('backButton', () => {
+              const modalIds = ['lightboxModal', 'reactMoreModal', 'msgActionSheet', 'editMsgModal', 'avatarModal', 'newChatModal', 'confirmModal'];
+              for (const id of modalIds) {
+                const el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden')) {
+                  el.classList.add('hidden');
+                  return;
+                }
+              }
+              if (typeof infoPanel !== 'undefined' && infoPanel && !infoPanel.classList.contains('hidden') && window.innerWidth < 1024) {
+                infoPanel.classList.add('hidden');
+                infoPanel.classList.remove('fixed', 'inset-y-0', 'right-0', 'shadow-2xl');
+                return;
+              }
+              if (typeof chatPane !== 'undefined' && chatPane && !chatPane.classList.contains('mobile-hidden')) {
+                goBackToMobileList();
+                return;
+              }
+              if (CapApp.minimizeApp) CapApp.minimizeApp();
+            });
+          } catch (e) {}
+        }
+      }
+
+      async function showNativePopupNotif({ title, body, roomId, isCall, callObj }) {
+        const LocalNotif = getNativePlugin('LocalNotifications');
+        if (!LocalNotif || notifMuted) return false;
+        try {
+          const id = ++nativeNotifSeq;
+          if (isCall) lastNativeCallNotifId = id;
+          await LocalNotif.schedule({
+            notifications: [{
+              id,
+              title: title || 'Kache',
+              body: body || '',
+              channelId: isCall ? 'kache_calls' : 'kache_msgs',
+              actionTypeId: isCall ? 'KACHE_CALL_ACTIONS' : 'KACHE_MSG_REPLY',
+              extra: {
+                room_id: roomId || null,
+                is_call: !!isCall,
+                call_id: callObj?.callId || null,
+                peer_id: callObj?.peerId || null
+              },
+              schedule: { at: new Date(Date.now() + 80) }
+            }]
+          });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       async function showBrowserNotif(title, body, roomId) {
         if (notifMuted) return;
         // Always show in-app banner if not actively viewing that exact room
-        if (roomId !== activeRoomId || document.visibilityState !== 'visible') {
+        const viewingNow = isViewingRoom(roomId) && document.visibilityState === 'visible';
+        if (!viewingNow) {
           showInAppNotifBanner(title, body, roomId);
+          if (isNativeApp()) {
+            await showNativePopupNotif({ title, body, roomId, isCall: false });
+            return;
+          }
         }
         try {
           if (!('Notification' in window) || Notification.permission !== 'granted') return;
-          if (document.visibilityState === 'visible' && roomId === activeRoomId) return;
+          if (viewingNow) return;
           const opts = { body, tag: 'kache-msg-' + (roomId || 'all'), renotify: true, vibrate: [100, 50, 100] };
           const reg = await ensureNotifSW();
           if (reg && reg.showNotification) {
@@ -2803,7 +2982,7 @@
       // Mobile PWA Install Banner
       let deferredInstallPrompt = null;
       const installBanner = document.getElementById('installBanner');
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isStandalone = isNativeApp() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       let installDismissed = false;
       try { installDismissed = sessionStorage.getItem('kache_install_dismissed') === '1'; } catch (e) {}
@@ -2821,6 +3000,7 @@
       });
 
       // Show banner on mobile even before native prompt fires (e.g. iOS / Chrome first load)
+      if (isNativeApp()) installBanner.classList.add('hidden');
       if (isMobile && !isStandalone && !installDismissed) {
         setTimeout(() => {
           if (!deferredInstallPrompt && !installDismissed) {
@@ -3153,6 +3333,10 @@
         const body = callObj.mode === 'video' ? '📹 Incoming video call...' : '📞 Incoming audio call...';
         const tag = 'kache-call-' + callObj.callId;
         activeCallNotifTag = tag;
+        if (isNativeApp()) {
+          await showNativePopupNotif({ title, body, roomId: callObj.roomId || null, isCall: true, callObj });
+          return;
+        }
         try {
           if ('Notification' in window && Notification.permission === 'granted') {
             const reg = await ensureNotifSW();
@@ -3180,6 +3364,12 @@
       }
 
       async function closeIncomingCallPopup() {
+        if (isNativeApp() && lastNativeCallNotifId !== null) {
+          const cid = lastNativeCallNotifId;
+          lastNativeCallNotifId = null;
+          const LocalNotif = getNativePlugin('LocalNotifications');
+          if (LocalNotif) try { await LocalNotif.cancel({ notifications: [{ id: cid }] }); } catch (e) {}
+        }
         const tag = activeCallNotifTag;
         activeCallNotifTag = null;
         if (!tag) return;
@@ -3442,6 +3632,7 @@
 
       // Boot
       applyTheme();
+      initNativeCapacitorFeatures();
       updateBellUI(!notifMuted && ('Notification' in window) && Notification.permission === 'granted');
       if (supa) {
         supa.auth.getSession().then(async ({ data }) => {
