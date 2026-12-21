@@ -2904,13 +2904,15 @@
       }
 
       function sendCallSignal(data) {
-        if (!currentUser || !activeCall && !data.toId) return;
-        broadcastEvent('call_signal', {
-          ...data,
-          fromId: currentUser.id,
-          fromName: currentUser.display_name || currentUser.email?.split('@')[0] || 'User',
-          fromAvatar: getAvatarUrlById(currentUser.id) || null
-        });
+        try {
+          if (!currentUser || (!activeCall && !data.toId)) return;
+          sendLiveEvent('call_signal', {
+            ...data,
+            fromId: currentUser.id,
+            fromName: currentUser.display_name || currentUser.email?.split('@')[0] || 'User',
+            fromAvatar: getAvatarUrlById(currentUser.id) || null
+          });
+        } catch (e) {}
       }
 
       function setCallAvatarUI(name, avatarUrl) {
@@ -3221,12 +3223,14 @@
       document.getElementById('btnVideoCall')?.addEventListener('click', () => startOutgoingCall('video'));
       document.getElementById('btnCallAccept').addEventListener('click', acceptIncomingCall);
       document.getElementById('btnCallDecline').addEventListener('click', () => {
-        if (activeCall) sendCallSignal({ type: 'call_reject', callId: activeCall.callId, toId: activeCall.peerId, reason: 'declined' });
+        const cur = activeCall;
         cleanupCall();
+        if (cur) sendCallSignal({ type: 'call_reject', callId: cur.callId, toId: cur.peerId, reason: 'declined' });
       });
       document.getElementById('btnCallEnd').addEventListener('click', () => {
-        if (activeCall) sendCallSignal({ type: 'call_end', callId: activeCall.callId, toId: activeCall.peerId });
+        const cur = activeCall;
         cleanupCall('Call ended');
+        if (cur) sendCallSignal({ type: 'call_end', callId: cur.callId, toId: cur.peerId });
       });
       btnCallMute.addEventListener('click', () => {
         if (!localStream) return;
