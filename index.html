@@ -888,6 +888,48 @@
         }
       }
 
+      let currentFcmToken = null;
+      let fcmListenerAttached = false;
+
+      async function saveFcmTokenToSupabase(token) {
+        if (!token || !supa || !currentUser || isDemo) return;
+        currentFcmToken = token;
+        try {
+          await supa.from('fcm_tokens').upsert(
+            { user_id: currentUser.id, token, updated_at: new Date().toISOString() },
+            { onConflict: 'token' }
+          );
+        } catch (e) {}
+      }
+
+      async function initNativeFcmPush() {
+        if (!isNativeApp() || notifMuted) return;
+        const PushNotif = getNativePlugin('PushNotifications');
+        if (!PushNotif) return;
+        if (!fcmListenerAttached) {
+          fcmListenerAttached = true;
+          try {
+            PushNotif.addListener('registration', async (tok) => {
+              if (tok && tok.value) await saveFcmTokenToSupabase(tok.value);
+            });
+            PushNotif.addListener('pushNotificationActionPerformed', (action) => {
+              const data = (action && action.notification && action.notification.data) || {};
+              if (data.room_id && rooms.some(r => r.id === data.room_id)) {
+                selectRoom(data.room_id, true);
+              }
+            });
+          } catch (e) {}
+        }
+        try {
+          let perm = await PushNotif.checkPermissions();
+          if (perm.receive === 'prompt') perm = await PushNotif.requestPermissions();
+          if (perm.receive === 'granted') await PushNotif.register();
+        } catch (e) {}
+        if (currentFcmToken && currentUser && !isDemo) {
+          await saveFcmTokenToSupabase(currentFcmToken);
+        }
+      }
+
       async function showNativePopupNotif({ title, body, roomId, isCall, callObj }) {
         const LocalNotif = getNativePlugin('LocalNotifications');
         if (!LocalNotif || notifMuted) return false;
@@ -2081,7 +2123,7 @@
           const roomIds = (memRows || []).map(x => x.room_id);
 
           if (roomIds.length === 0) {
-            rooms = []; activeRoomId = null; renderApp(); startPresence(); startGlobalMessagesChannel(); startBroadcastBus(); startSyncLoop(); return;
+            rooms = []; activeRoomId = null; renderApp(); startPresence(); startGlobalMessagesChannel(); startBroadcastBus(); startSyncLoop(); initNativeFcmPush(); return;
           }
 
           const { data: rData, error: rErr } = await supa.from('rooms').select('*').in('id', roomIds).order('created_at', { ascending: false });
