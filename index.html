@@ -3251,11 +3251,19 @@
       }
 
       // ==================== WEBRTC AUDIO & VIDEO CALLING ====================
+      const TURN_USERNAME = '0bc5dd446954f74111970c49';
+      const TURN_PASSWORD = 'y3j1v7mMyVvQGmhU';
       const ICE_SERVERS = {
+        iceCandidatePoolSize: 10,
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
+          { urls: 'stun:stun.relay.metered.ca:80' },
+          ...(TURN_PASSWORD && TURN_PASSWORD !== 'PASTE_YOUR_METERED_PASSWORD_HERE' ? [
+            { urls: 'turn:global.relay.metered.ca:80', username: TURN_USERNAME, credential: TURN_PASSWORD },
+            { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: TURN_USERNAME, credential: TURN_PASSWORD },
+            { urls: 'turn:global.relay.metered.ca:443', username: TURN_USERNAME, credential: TURN_PASSWORD },
+            { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: TURN_USERNAME, credential: TURN_PASSWORD }
+          ] : [])
         ]
       };
       const callOverlay = document.getElementById('callOverlay');
@@ -3503,7 +3511,15 @@
             callPulseRing.classList.add('hidden');
             callStatusText.textContent = activeCall.mode === 'video' ? 'Connected' : 'Connected • Audio Call';
             if (!callTimerInt) startCallTimer();
-          } else if (conn.connectionState === 'disconnected' || conn.connectionState === 'failed' || conn.connectionState === 'closed') {
+          } else if (conn.connectionState === 'disconnected') {
+            callStatusText.textContent = 'Reconnecting...';
+            try { if (conn.restartIce) conn.restartIce(); } catch (e) {}
+            setTimeout(() => {
+              if (activeCall && pc === conn && (conn.connectionState === 'disconnected' || conn.connectionState === 'failed')) {
+                cleanupCall('Call lost');
+              }
+            }, 8000);
+          } else if (conn.connectionState === 'failed' || conn.connectionState === 'closed') {
             cleanupCall('Call ended');
           }
         };
