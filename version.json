@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "apk_url": "https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk",
-  "notes": "120Hz smooth UI, live typing..., zero-bounce chat, in-place ticks, direct 1-tap APK update"
+  "notes": "Notification delivery fix (FCM foreground listener + Android 12+ alarm timing), call_invite retry, 120Hz smooth UI"
 }
