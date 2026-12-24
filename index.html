@@ -190,7 +190,8 @@
           <button id="btnNewChat" title="New Private Chat or Group" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button id="btnOpenSettings" title="Settings & Live Sharing" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+          <button id="btnOpenSettings" title="Settings & Live Sharing" class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+            <span id="settingsUpdateDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
           </button>
         </div>
@@ -496,6 +497,20 @@
             </span>
           </label>
           <button id="btnGrantUsageAccess" type="button" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-[#0084FF] text-[11px] font-semibold transition">Allow Android Usage Access</button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-left">
+          <button id="btnCheckAppUpdate" type="button" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] text-xs font-semibold flex items-center justify-between transition">
+            <span class="flex items-center gap-1.5">
+              <span>🔄</span>
+              <span>Update Your App</span>
+            </span>
+            <span id="updateBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-none">NEW</span>
+            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.1.0</span>
+          </button>
+          <p id="updateStatusText" class="hidden text-[10px] text-slate-500 dark:text-slate-400 px-1 leading-snug"></p>
+          <a id="btnDownloadApkLink" href="https://github.com/khshefa57-gif/Kache/actions" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>⬇️ Download Latest APK</span>
+          </a>
         </div>
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <button id="btnLogout" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -4438,6 +4453,101 @@
       });
 
       document.getElementById('btnOpenSettings')?.addEventListener('click', syncAppTogglesInSettings);
+
+      // ===== APP UPDATE CHECKER (GitHub / version.json) =====
+      const KACHE_APP_VERSION = '2.1.0';
+      const KACHE_VERSION_URL = 'https://kache-lime.vercel.app/version.json';
+      const KACHE_GITHUB_ACTIONS_URL = 'https://github.com/khshefa57-gif/Kache/actions';
+      const KACHE_GITHUB_RELEASES_API = 'https://api.github.com/repos/khshefa57-gif/Kache/releases/latest';
+
+      function compareSemver(a, b) {
+        const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+          const x = pa[i] || 0, y = pb[i] || 0;
+          if (x > y) return 1;
+          if (x < y) return -1;
+        }
+        return 0;
+      }
+
+      async function checkForAppUpdate(manual = false) {
+        const badge = document.getElementById('updateBadge');
+        const dot = document.getElementById('settingsUpdateDot');
+        const verLabel = document.getElementById('updateVerLabel');
+        const statusEl = document.getElementById('updateStatusText');
+        const dlBtn = document.getElementById('btnDownloadApkLink');
+        if (verLabel) verLabel.textContent = 'v' + KACHE_APP_VERSION;
+        if (manual && statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = 'Checking GitHub for updates...';
+        }
+        let remoteVer = null;
+        let dlUrl = KACHE_GITHUB_ACTIONS_URL;
+        let notes = '';
+
+        // 1) Try version.json on Vercel (updates automatically on GitHub push)
+        try {
+          const r = await fetch(KACHE_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.version) {
+              remoteVer = String(j.version).trim();
+              if (j.apk_url) dlUrl = j.apk_url;
+              if (j.notes) notes = String(j.notes);
+            }
+          }
+        } catch (e) {}
+
+        // 2) Fallback: check GitHub latest release if no newer version found yet
+        if (!remoteVer) {
+          try {
+            const r2 = await fetch(KACHE_GITHUB_RELEASES_API, { cache: 'no-store' });
+            if (r2.ok) {
+              const g = await r2.json();
+              if (g && g.tag_name) {
+                remoteVer = String(g.tag_name).replace(/^v/i, '');
+                const apkAsset = Array.isArray(g.assets) ? g.assets.find(a => /\.apk$/i.test(a.name || '')) : null;
+                dlUrl = (apkAsset && apkAsset.browser_download_url) || g.html_url || KACHE_GITHUB_ACTIONS_URL;
+                if (g.body) notes = String(g.body).slice(0, 140);
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (remoteVer && compareSemver(remoteVer, KACHE_APP_VERSION) > 0) {
+          badge?.classList.remove('hidden');
+          verLabel?.classList.add('hidden');
+          dot?.classList.remove('hidden');
+          if (dlBtn) {
+            dlBtn.href = dlUrl;
+            dlBtn.classList.remove('hidden');
+          }
+          if (statusEl) {
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = `New update available: v${remoteVer}${notes ? ' — ' + notes : ''}`;
+          }
+          if (manual) showToast(`New update v${remoteVer} available!`);
+        } else {
+          badge?.classList.add('hidden');
+          verLabel?.classList.remove('hidden');
+          dot?.classList.add('hidden');
+          if (manual) {
+            if (statusEl) {
+              statusEl.classList.remove('hidden');
+              statusEl.textContent = `You're up to date (v${KACHE_APP_VERSION}). Tap below to download the latest APK from GitHub.`;
+            }
+            if (dlBtn) {
+              dlBtn.href = dlUrl;
+              dlBtn.classList.remove('hidden');
+            }
+          }
+        }
+      }
+
+      document.getElementById('btnCheckAppUpdate')?.addEventListener('click', () => checkForAppUpdate(true));
+      document.getElementById('btnOpenSettings')?.addEventListener('click', () => checkForAppUpdate(false));
+      setTimeout(() => checkForAppUpdate(false), 4000);
       document.getElementById('btnOpenAvatarModal')?.addEventListener('click', syncAppTogglesInSettings);
 
       // Boot
