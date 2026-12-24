@@ -91,6 +91,7 @@
       touch-action: pan-y;
       -webkit-overflow-scrolling: auto;
       overscroll-behavior: none !important;
+      overflow-anchor: none;
     }
     .custom-scroll {
       -webkit-overflow-scrolling: auto;
@@ -131,17 +132,16 @@
       to { opacity: 1; }
     }
     @keyframes kacheSendPop {
-      0% { opacity: 0; transform: translate3d(24px, 30px, 0) scale(0.88); transform-origin: bottom right; }
-      65% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.01); transform-origin: bottom right; }
+      0% { opacity: 0; transform: translate3d(16px, 0, 0) scale(0.93); transform-origin: bottom right; }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom right; }
     }
     @keyframes kacheRecvPop {
-      0% { opacity: 0; transform: translate3d(-12px, 12px, 0) scale(0.96); transform-origin: bottom left; }
+      0% { opacity: 0; transform: translate3d(-12px, 0, 0) scale(0.95); transform-origin: bottom left; }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom left; }
     }
     .msg-anim { animation: kacheFadeIn 0.14s ease-out; }
-    .msg-send-pop { animation: kacheSendPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .msg-recv-pop { animation: kacheRecvPop 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .msg-send-pop { animation: kacheSendPop 0.20s cubic-bezier(0.2, 0.9, 0.3, 1) both; will-change: transform, opacity; }
+    .msg-recv-pop { animation: kacheRecvPop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both; will-change: transform, opacity; }
 
     .chat-doodle-bg {
       background-color: #f4f6f9;
