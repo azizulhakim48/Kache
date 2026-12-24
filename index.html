@@ -140,6 +140,17 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom left; }
     }
     .msg-anim { animation: kacheFadeIn 0.14s ease-out; }
+    /* 120Hz GPU-composited ultra-smooth UI layers */
+    #chatPane, #sidebar, #infoPanel, #plusAttachMenu, #emojiPicker, #avatarModal, #lightboxModal, #confirmModal {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    #chatPane, #sidebar, #infoPanel {
+      contain: layout style;
+    }
+    .msg-row {
+      contain: layout style;
+    }
     .msg-send-pop { animation: kacheSendPop 0.20s cubic-bezier(0.2, 0.9, 0.3, 1) both; will-change: transform, opacity; }
     .msg-recv-pop { animation: kacheRecvPop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both; will-change: transform, opacity; }
 
@@ -578,7 +589,7 @@
               <span>Update Your App</span>
             </span>
             <span id="updateBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-none">NEW</span>
-            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.1.0</span>
+            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.2.0</span>
           </button>
           <p id="updateStatusText" class="hidden text-[10px] text-slate-500 dark:text-slate-400 px-1 leading-snug"></p>
           <a id="btnDownloadApkLink" href="https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk" download="Kache.apk" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -4655,7 +4666,7 @@
       document.getElementById('btnOpenSettings')?.addEventListener('click', syncAppTogglesInSettings);
 
       // ===== APP UPDATE CHECKER (GitHub / version.json) =====
-      const KACHE_APP_VERSION = '2.1.0';
+      const KACHE_APP_VERSION = '2.2.0';
       const KACHE_VERSION_URL = 'https://kache-lime.vercel.app/version.json';
       const KACHE_GITHUB_ACTIONS_URL = 'https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk';
       const KACHE_GITHUB_RELEASES_API = 'https://api.github.com/repos/azizulhakim48/Kache/releases/latest';
