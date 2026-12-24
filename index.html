@@ -53,7 +53,7 @@
     @keyframes voicePulse { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
     .voice-bar-anim { animation: voicePulse 0.85s infinite ease-in-out; }
     @keyframes msgIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .msg-in { animation: msgIn 0.2s ease-out; }
+    .msg-in { /* disabled so existing bubbles stay 100% still */ }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .fade-in { animation: kacheFadeIn 0.14s ease-out; }
 
@@ -130,7 +130,18 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
+    @keyframes kacheSendPop {
+      0% { opacity: 0; transform: translate3d(24px, 30px, 0) scale(0.88); transform-origin: bottom right; }
+      65% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.01); transform-origin: bottom right; }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom right; }
+    }
+    @keyframes kacheRecvPop {
+      0% { opacity: 0; transform: translate3d(-12px, 12px, 0) scale(0.96); transform-origin: bottom left; }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom left; }
+    }
     .msg-anim { animation: kacheFadeIn 0.14s ease-out; }
+    .msg-send-pop { animation: kacheSendPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .msg-recv-pop { animation: kacheRecvPop 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
 
     .chat-doodle-bg {
       background-color: #f4f6f9;
@@ -1895,6 +1906,7 @@
 
       let _lastRenderedRoomId = null;
       let _lastRenderedMsgCount = 0;
+      let _seenRenderedIds = new Set();
       let _typingMap = {};
       let _typingSendTimer = null;
       let _lastTypingSentAt = 0;
@@ -1911,6 +1923,7 @@
         const _prevScrollHeight = messagesContainer.scrollHeight;
         const _wasNearBottom = (_prevScrollHeight - _prevScrollTop - messagesContainer.clientHeight) < 120;
         const _sameRoom = (_lastRenderedRoomId === room.id);
+        if (!_sameRoom) _seenRenderedIds = new Set();
         const _newMsgCount = getVisibleMessages(room).length;
         const _hasNewMsg = _sameRoom && (_newMsgCount > _lastRenderedMsgCount);
         const term = inChatSearch.trim().toLowerCase();
@@ -2022,8 +2035,10 @@
             </div>`;
 
           const otherOnline = !isMe && isUserOnline(m.sender_id);
+          const _isNewBubble = _sameRoom && _seenRenderedIds.size > 0 && !_seenRenderedIds.has(m.id);
+          const _animCls = _isNewBubble ? (isMe ? 'msg-send-pop' : 'msg-recv-pop') : '';
           return `
-            <div class="msg-row ${openActionMsgId === m.id ? 'actions-open' : ''} flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} msg-in">
+            <div class="msg-row ${openActionMsgId === m.id ? 'actions-open' : ''} flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${_animCls}">
               ${!isMe ? renderAvatar(m.sender_name || 'F', false, 'w-7 h-7', 'text-[10px]', otherOnline, getAvatarUrlById(m.sender_id)) : ''}
               ${isMe ? actions : ''}
               <div data-msg-press="${m.id}" class="msg-pressable flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]">
@@ -2129,6 +2144,7 @@
 
         _lastRenderedRoomId = room.id;
         _lastRenderedMsgCount = _newMsgCount;
+        getVisibleMessages(room).forEach(x => { if (x && x.id) _seenRenderedIds.add(x.id); });
         if (!_sameRoom) {
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
         } else if (_hasNewMsg && _wasNearBottom) {
