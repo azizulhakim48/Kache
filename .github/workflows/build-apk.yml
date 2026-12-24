@@ -235,6 +235,147 @@ jobs:
           }
           JAVAEOF
 
+          cat << 'JAVAEOF' > android/app/src/main/java/com/hakim/kache/KacheStatusPlugin.java
+          package com.hakim.kache;
+
+          import android.app.AppOpsManager;
+          import android.app.usage.UsageStats;
+          import android.app.usage.UsageStatsManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.os.BatteryManager;
+          import android.os.Build;
+          import android.os.Process;
+          import android.provider.Settings;
+
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          import java.util.ArrayList;
+          import java.util.Calendar;
+          import java.util.Collections;
+          import java.util.List;
+          import java.util.Map;
+
+          @CapacitorPlugin(name = "KacheStatus")
+          public class KacheStatusPlugin extends Plugin {
+              @PluginMethod
+              public void getBattery(PluginCall call) {
+                  Context ctx = getContext();
+                  IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+                  Intent bat = ctx.registerReceiver(null, ifilter);
+                  int level = -1;
+                  boolean charging = false;
+                  if (bat != null) {
+                      int raw = bat.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                      int scale = bat.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                      if (raw >= 0 && scale > 0) level = (int) ((raw * 100f) / scale);
+                      int status = bat.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                      charging = (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
+                  }
+                  JSObject ret = new JSObject();
+                  ret.put("level", level);
+                  ret.put("charging", charging);
+                  call.resolve(ret);
+              }
+
+              private boolean checkUsageAccess(Context ctx) {
+                  try {
+                      AppOpsManager appOps = (AppOpsManager) ctx.getSystemService(Context.APP_OPS_SERVICE);
+                      int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                          ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName())
+                          : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.getPackageName());
+                      return mode == AppOpsManager.MODE_ALLOWED;
+                  } catch (Exception e) {
+                      return false;
+                  }
+              }
+
+              @PluginMethod
+              public void hasUsagePermission(PluginCall call) {
+                  JSObject ret = new JSObject();
+                  ret.put("granted", checkUsageAccess(getContext()));
+                  call.resolve(ret);
+              }
+
+              @PluginMethod
+              public void openUsageSettings(PluginCall call) {
+                  try {
+                      Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      getContext().startActivity(intent);
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject(e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void getTopApps(PluginCall call) {
+                  Context ctx = getContext();
+                  if (!checkUsageAccess(ctx)) {
+                      JSObject ret = new JSObject();
+                      ret.put("apps", new JSArray());
+                      ret.put("needsPermission", true);
+                      call.resolve(ret);
+                      return;
+                  }
+                  try {
+                      UsageStatsManager usm = (UsageStatsManager) ctx.getSystemService(Context.USAGE_STATS_SERVICE);
+                      Calendar cal = Calendar.getInstance();
+                      long end = cal.getTimeInMillis();
+                      cal.set(Calendar.HOUR_OF_DAY, 0);
+                      cal.set(Calendar.MINUTE, 0);
+                      cal.set(Calendar.SECOND, 0);
+                      cal.set(Calendar.MILLISECOND, 0);
+                      long start = cal.getTimeInMillis();
+
+                      Map<String, UsageStats> stats = usm.queryAndAggregateUsageStats(start, end);
+                      List<UsageStats> list = new ArrayList<>();
+                      if (stats != null) {
+                          for (UsageStats u : stats.values()) {
+                              if (u.getTotalTimeInForeground() >= 60000L) list.add(u);
+                          }
+                      }
+                      Collections.sort(list, (a, b) -> Long.compare(b.getTotalTimeInForeground(), a.getTotalTimeInForeground()));
+
+                      PackageManager pm = ctx.getPackageManager();
+                      JSArray arr = new JSArray();
+                      int count = 0;
+                      for (UsageStats u : list) {
+                          if (count >= 5) break;
+                          String pkg = u.getPackageName();
+                          if (pkg.contains("launcher") || pkg.equals("com.android.systemui")) continue;
+                          String label = pkg;
+                          try {
+                              ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+                              label = pm.getApplicationLabel(ai).toString();
+                          } catch (Exception ignored) {}
+                          JSObject o = new JSObject();
+                          o.put("pkg", pkg);
+                          o.put("name", label);
+                          o.put("minutes", Math.round(u.getTotalTimeInForeground() / 60000.0));
+                          arr.put(o);
+                          count++;
+                      }
+                      JSObject ret = new JSObject();
+                      ret.put("apps", arr);
+                      ret.put("needsPermission", false);
+                      call.resolve(ret);
+                  } catch (Exception e) {
+                      call.reject(e.getMessage());
+                  }
+              }
+          }
+          JAVAEOF
+
           cat << 'JAVAEOF' > android/app/src/main/java/com/hakim/kache/MainActivity.java
           package com.hakim.kache;
 
@@ -245,6 +386,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(KacheBubblePlugin.class);
+                  registerPlugin(KacheStatusPlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
@@ -264,8 +406,13 @@ jobs:
               '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
               '<uses-permission android:name="android.permission.VIBRATE" />',
               '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '<uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />',
           ]
           missing = [x for x in perms if x not in txt]
+          if "xmlns:tools" not in txt:
+              txt = txt.replace("<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
           if missing:
               txt = txt.replace("<application", "\n    ".join(missing) + "\n\n    <application", 1)
 
