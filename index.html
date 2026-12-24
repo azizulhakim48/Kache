@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Kache — Built by Hakim</title>
   <meta name="theme-color" content="#0084FF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -55,7 +55,7 @@
     @keyframes msgIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .msg-in { animation: msgIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .fade-in { animation: fadeIn 0.18s ease-out; }
+    .fade-in { animation: kacheFadeIn 0.14s ease-out; }
 
     /* Show actions on hover (desktop) OR when tapped (mobile) */
     .msg-row .msg-actions { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
@@ -71,14 +71,38 @@
 
     /* WhatsApp-style subtle doodle chat wallpaper */
     /* Smooth 60fps app transitions & native-feel scrolling */
-    html, body { -webkit-tap-highlight-color: transparent; }
-    #messagesContainer, .custom-scroll {
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: none !important;
+      max-width: 100vw;
+      width: 100%;
+      height: var(--app-h, 100dvh);
+      position: fixed;
+      inset: 0;
     }
-    #messagesContainer { scroll-behavior: smooth; }
+    #app, #chatPane, #messagesContainer {
+      overflow-x: hidden !important;
+      overscroll-behavior: none !important;
+      max-width: 100%;
+    }
+    #messagesContainer {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: auto;
+      overscroll-behavior: none !important;
+    }
+    .custom-scroll {
+      -webkit-overflow-scrolling: auto;
+      overscroll-behavior: none !important;
+    }
+    @media (max-width: 767px) {
+      #messagesContainer::-webkit-scrollbar,
+      .custom-scroll::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
+      #messagesContainer, .custom-scroll { scrollbar-width: none !important; }
+    }
     button, a { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease; }
-    button:active { transform: scale(0.96); }
+    button:active { opacity: 0.78; }
     @media (max-width: 767px) {
       #chatPane {
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
@@ -102,11 +126,11 @@
         will-change: transform;
       }
     }
-    @keyframes kacheSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes kacheFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-    .msg-anim { animation: kacheSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    .msg-anim { animation: kacheFadeIn 0.14s ease-out; }
 
     .chat-doodle-bg {
       background-color: #f4f6f9;
@@ -286,17 +310,17 @@
             <p id="headerStatus" class="text-xs text-slate-500 dark:text-slate-400 truncate">Select a friend or create a group</p>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="btnAudioCall" title="Audio call" class="hidden w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+        <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <button id="btnAudioCall" title="Audio call" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </button>
-          <button id="btnVideoCall" title="Video call" class="hidden w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+          <button id="btnVideoCall" title="Video call" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
             <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
           </button>
-          <button id="btnSearchInChat" title="Search messages" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+          <button id="btnSearchInChat" title="Search messages" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
-          <button id="btnToggleInfo" title="Chat info" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+          <button id="btnToggleInfo" title="Chat info" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           </button>
         </div>
@@ -311,7 +335,7 @@
       </div>
 
       <!-- Messages -->
-      <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 chat-doodle-bg"></div>
+      <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scroll px-2.5 sm:px-5 py-4 space-y-2 chat-doodle-bg"></div>
 
       <!-- Reply Preview -->
       <div id="replyBar" class="hidden px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
@@ -1738,10 +1762,16 @@
         const locArea = (!room.is_group && otherProf && otherProf.share_location && otherProf.location_area)
           ? ` - ${String(otherProf.location_area).trim()}`
           : '';
-        headerStatus.textContent = room.is_group
-          ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
-          : ((headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen)) + batBadge + locArea);
-        headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
+        const _isTyping = isRoomTyping(room.id);
+        if (_isTyping) {
+          headerStatus.textContent = 'typing...';
+          headerStatus.className = 'text-xs truncate text-emerald-500 dark:text-emerald-400 font-semibold animate-pulse';
+        } else {
+          headerStatus.textContent = room.is_group
+            ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
+            : ((headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen)) + batBadge + locArea);
+          headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
+        }
 
         const showCallBtns = !room.is_group && !!otherMem;
         const _ba = document.getElementById('btnAudioCall');
@@ -1859,7 +1889,26 @@
         } catch (e) {}
       }
 
+      let _lastRenderedRoomId = null;
+      let _lastRenderedMsgCount = 0;
+      let _typingMap = {};
+      let _typingSendTimer = null;
+      let _lastTypingSentAt = 0;
+
+      function isRoomTyping(roomId) {
+        const entry = _typingMap[roomId];
+        if (!entry) return false;
+        if (Date.now() > entry.until) { delete _typingMap[roomId]; return false; }
+        return true;
+      }
+
       function renderMessages(room) {
+        const _prevScrollTop = messagesContainer.scrollTop;
+        const _prevScrollHeight = messagesContainer.scrollHeight;
+        const _wasNearBottom = (_prevScrollHeight - _prevScrollTop - messagesContainer.clientHeight) < 120;
+        const _sameRoom = (_lastRenderedRoomId === room.id);
+        const _newMsgCount = getVisibleMessages(room).length;
+        const _hasNewMsg = _sameRoom && (_newMsgCount > _lastRenderedMsgCount);
         const term = inChatSearch.trim().toLowerCase();
         let matchCount = 0;
         const accent = room.themeColor || '#0084FF';
@@ -2067,7 +2116,17 @@
           confirmUnsendMessage(el.dataset.dmDel);
         }));
 
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        _lastRenderedRoomId = room.id;
+        _lastRenderedMsgCount = _newMsgCount;
+        if (!_sameRoom) {
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        } else if (_hasNewMsg && _wasNearBottom) {
+          const lastChild = messagesContainer.lastElementChild;
+          if (lastChild) lastChild.classList.add('msg-anim');
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        } else {
+          messagesContainer.scrollTop = _prevScrollTop;
+        }
       }
 
       function toggleReaction(room, msgId, emoji) {
@@ -2483,6 +2542,24 @@
               });
               if (changed && activeRoomId === target.id) renderMessages(target);
             })
+            .on('broadcast', { event: 'typing' }, ({ payload }) => {
+              if (!payload || !payload.room_id || payload.user_id === currentUser?.id) return;
+              if (payload.is_typing) {
+                _typingMap[payload.room_id] = { user_id: payload.user_id, until: Date.now() + 3500 };
+                setTimeout(() => {
+                  if (activeRoomId === payload.room_id && !isRoomTyping(payload.room_id)) {
+                    const r = getActiveRoom();
+                    if (r) renderHeader(r);
+                  }
+                }, 3600);
+              } else {
+                delete _typingMap[payload.room_id];
+              }
+              if (activeRoomId === payload.room_id) {
+                const r = getActiveRoom();
+                if (r) renderHeader(r);
+              }
+            })
             .on('broadcast', { event: 'call_signal' }, ({ payload }) => handleCallSignal(payload))
             .subscribe();
         } catch (e) {}
@@ -2709,6 +2786,8 @@
           }
         }
 
+        if (_typingSendTimer) { clearTimeout(_typingSendTimer); _typingSendTimer = null; }
+        if (!isDemo && currentUser && room) sendLiveEvent('typing', { room_id: room.id, user_id: currentUser.id, is_typing: false });
         messageInput.value = '';
         if (window.innerWidth < 768 && !chatPane.classList.contains('mobile-hidden')) {
           messageInput.focus();
@@ -4597,6 +4676,25 @@
         }
       }
 
+      document.getElementById('messageInput')?.addEventListener('input', () => {
+        const r = getActiveRoom();
+        if (!r || !currentUser || isDemo) return;
+        const hasText = messageInput.value.trim().length > 0;
+        if (!hasText) {
+          if (_typingSendTimer) { clearTimeout(_typingSendTimer); _typingSendTimer = null; }
+          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
+          return;
+        }
+        const now = Date.now();
+        if (now - _lastTypingSentAt > 1800) {
+          _lastTypingSentAt = now;
+          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: true });
+        }
+        if (_typingSendTimer) clearTimeout(_typingSendTimer);
+        _typingSendTimer = setTimeout(() => {
+          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
+        }, 2800);
+      });
       document.getElementById('btnCheckAppUpdate')?.addEventListener('click', () => checkForAppUpdate(true));
       document.getElementById('btnOpenSettings')?.addEventListener('click', () => checkForAppUpdate(false));
       setTimeout(() => checkForAppUpdate(false), 4000);
