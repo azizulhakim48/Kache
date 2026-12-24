@@ -2030,7 +2030,7 @@
                 ${room.is_group && !isMe ? `<span class="text-[11px] text-slate-400 ml-1 mb-0.5">${escapeHtml(m.sender_name)}</span>` : ''}
                 ${replyQuoteHtml}${body}
                 ${reactHtml}
-                <span class="text-[10px] text-slate-400 mt-0.5 px-1 inline-flex items-center">${escapeHtml(formatTime(m.created_at))}${renderTicks(m, isMe)}</span>
+                <span class="text-[10px] text-slate-400 mt-0.5 px-1 inline-flex items-center">${escapeHtml(formatTime(m.created_at))}<span data-ticks="${m.id}">${renderTicks(m, isMe)}</span></span>
               </div>
               ${!isMe ? actions : ''}
             </div>`;
@@ -2516,8 +2516,21 @@
         if (!target) return;
         const idx = target.messages.findIndex(m => m.id === updated.id);
         if (idx >= 0) {
-          target.messages[idx] = { ...target.messages[idx], ...updated };
-          if (activeRoomId === target.id) renderMessages(target);
+          const _prev = target.messages[idx];
+          const _merged = { ..._prev, ...updated };
+          const _contentChanged = (_prev.text !== _merged.text || JSON.stringify(_prev.reactions) !== JSON.stringify(_merged.reactions) || _prev.media_url !== _merged.media_url);
+          target.messages[idx] = _merged;
+          if (activeRoomId === target.id) {
+            if (_contentChanged) {
+              renderMessages(target);
+            } else {
+              const sp = messagesContainer.querySelector(`[data-ticks="${_merged.id}"]`);
+              if (sp) {
+                const tHtml = renderTicks(_merged, _merged.sender_id === currentUser?.id);
+                if (sp.innerHTML !== tHtml) sp.innerHTML = tHtml;
+              }
+            }
+          }
         }
       }
 
@@ -2554,7 +2567,17 @@
                   if (payload.seen_at && !m.seen_at) { m.seen_at = payload.seen_at; changed = true; }
                 }
               });
-              if (changed && activeRoomId === target.id) renderMessages(target);
+              if (changed && activeRoomId === target.id) {
+                payload.ids.forEach(id => {
+                  const sp = messagesContainer.querySelector(`[data-ticks="${id}"]`);
+                  const msgObj = target.messages.find(x => x.id === id);
+                  if (sp && msgObj) {
+                    const isMe = msgObj.sender_id === currentUser?.id;
+                    const tHtml = renderTicks(msgObj, isMe);
+                    if (sp.innerHTML !== tHtml) sp.innerHTML = tHtml;
+                  }
+                });
+              }
             })
             .on('broadcast', { event: 'typing' }, ({ payload }) => {
               if (!payload || !payload.room_id || payload.user_id === currentUser?.id) return;
@@ -2598,6 +2621,21 @@
             const prevJson = JSON.stringify((room.messages || []).map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
             const nextJson = JSON.stringify(latest.map(m => [m.id, m.text, m.reactions, m.delivered_at, m.seen_at, m.media_url]));
             if (prevJson !== nextJson) {
+              const prevContent = JSON.stringify((room.messages || []).map(m => [m.id, m.text, m.reactions, m.media_url]));
+              const nextContent = JSON.stringify(latest.map(m => [m.id, m.text, m.reactions, m.media_url]));
+              if (prevContent === nextContent) {
+                room.messages = latest;
+                if (activeRoomId === room.id) {
+                  latest.forEach(m => {
+                    const sp = messagesContainer.querySelector(`[data-ticks="${m.id}"]`);
+                    if (sp) {
+                      const tHtml = renderTicks(m, m.sender_id === currentUser.id);
+                      if (sp.innerHTML !== tHtml) sp.innerHTML = tHtml;
+                    }
+                  });
+                }
+                continue;
+              }
               const prevIds = new Set((room.messages || []).map(m => m.id));
               const newFromOther = latest.filter(m => !prevIds.has(m.id) && m.sender_id !== currentUser.id);
               room.messages = latest;
@@ -4533,7 +4571,20 @@
       setInterval(async () => {
         if (!isDemo && supa && currentUser && document.visibilityState === 'visible' && activeRoomId) {
           await refreshProfilesForSearch();
-          renderApp();
+          const r = getActiveRoom();
+          if (r) {
+            renderInfo(r);
+            const otherMem = !r.is_group ? (r.members || []).find(m => m.id !== currentUser.id) : null;
+            const otherProf = otherMem ? (profiles.find(p => p.id === otherMem.id) || otherMem) : null;
+            if (!r.is_group && !isRoomTyping(r.id) && otherProf) {
+              const online = isUserOnline(otherMem?.id);
+              const batBadge = (otherProf.share_battery && typeof otherProf.battery_level === 'number')
+                ? ` • ${otherProf.battery_charging ? '⚡' : '🔋'} ${Math.round(otherProf.battery_level)}%` : '';
+              const locArea = (otherProf.share_location && otherProf.location_area)
+                ? ` - ${String(otherProf.location_area).trim()}` : '';
+              headerStatus.textContent = (online ? 'Active now' : formatLastActive(otherProf?.last_seen)) + batBadge + locArea;
+            }
+          }
         }
       }, 30000);
 
