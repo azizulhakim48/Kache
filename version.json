@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "apk_url": "https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk",
-  "notes": "Notification delivery fix (FCM foreground listener + Android 12+ alarm timing), call_invite retry, 120Hz smooth UI"
+  "notes": "Fixed false \"busy on another call\" rejection on call retry"
 }
