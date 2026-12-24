@@ -228,6 +228,9 @@ jobs:
                       .setShortcutId(shortcutId)
                       .setBubbleMetadata(bubbleData)
                       .setAutoCancel(true)
+                      .setOnlyAlertOnce(false)
+                      .setDefaults(NotificationCompat.DEFAULT_ALL)
+                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                       .setPriority(NotificationCompat.PRIORITY_HIGH)
                       .setContentIntent(bubbleIntent);
 
