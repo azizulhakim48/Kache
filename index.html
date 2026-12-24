@@ -1736,13 +1736,13 @@
 
         const room = getActiveRoom();
         if (!room) {
-          headerAvatar.innerHTML = '';
+          headerAvatar.innerHTML = ''; headerAvatar.dataset.lastHtml = '';
           headerTitle.textContent = 'Welcome to Kache';
           headerStatus.textContent = 'Pick a friend or create a group';
           document.getElementById('btnAudioCall')?.classList.add('hidden');
           document.getElementById('btnVideoCall')?.classList.add('hidden');
           messagesContainer.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center px-6 text-slate-400"><p class="text-sm font-medium">Your 1-to-1 chats are completely private.</p></div>`;
-          infoContent.innerHTML = '';
+          infoContent.innerHTML = ''; infoContent.dataset.lastHtml = '';
           return;
         }
 
@@ -1753,7 +1753,11 @@
           ? (room.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
           : isUserOnline(otherMem?.id);
 
-        headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline, room.is_group ? null : (otherMem?.avatar_url || getAvatarUrlById(otherMem?.id)));
+        const _haHtml = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline, room.is_group ? null : (otherMem?.avatar_url || getAvatarUrlById(otherMem?.id)));
+        if (headerAvatar.dataset.lastHtml !== _haHtml) {
+          headerAvatar.innerHTML = _haHtml;
+          headerAvatar.dataset.lastHtml = _haHtml;
+        }
         headerTitle.textContent = rName;
         const otherProf = otherMem ? (profiles.find(p => p.id === otherMem.id) || otherMem) : null;
         const batBadge = (!room.is_group && otherProf && otherProf.share_battery && typeof otherProf.battery_level === 'number')
@@ -1916,7 +1920,7 @@
 
         const visibleMsgs = getVisibleMessages(room);
         if (visibleMsgs.length === 0) {
-          messagesContainer.innerHTML = banner + `<div class="text-center py-12 text-sm text-slate-400">No messages yet. Say hi! 👋</div>`;
+          const _empHtml = banner + `<div class="text-center py-12 text-sm text-slate-400">No messages yet. Say hi! 👋</div>`; if (messagesContainer.dataset.lastHtml !== _empHtml) { messagesContainer.innerHTML = _empHtml; messagesContainer.dataset.lastHtml = _empHtml; }
           document.getElementById('inChatSearchCount').textContent = '';
           return;
         }
@@ -2032,7 +2036,14 @@
             </div>`;
         }).join('');
 
-        messagesContainer.innerHTML = banner + html;
+        const _mcHtml = banner + html;
+        if (messagesContainer.dataset.lastHtml === _mcHtml) {
+          _lastRenderedRoomId = room.id;
+          _lastRenderedMsgCount = _newMsgCount;
+          return;
+        }
+        messagesContainer.innerHTML = _mcHtml;
+        messagesContainer.dataset.lastHtml = _mcHtml;
         document.getElementById('inChatSearchCount').textContent = term ? `${matchCount} match` : '';
 
         // Tap bubble on mobile to show/hide React/Reply/Delete bar
@@ -2122,7 +2133,7 @@
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
         } else if (_hasNewMsg && _wasNearBottom) {
           const lastChild = messagesContainer.lastElementChild;
-          if (lastChild) lastChild.classList.add('msg-anim');
+          // Instant crisp message append with zero vertical bump
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
         } else {
           messagesContainer.scrollTop = _prevScrollTop;
@@ -2222,7 +2233,7 @@
       function renderInfo(room) {
         const rName = displayRoomName(room);
         const photos = getVisibleMessages(room).filter(m => m.media_type === 'image' && m.media_url && !isMediaExpired(m)).map(m => m.media_url);
-        infoContent.innerHTML = `
+        const _icHtml = `
           ${renderAvatar(rName, room.is_group, 'w-20 h-20', 'text-2xl', !room.is_group && isUserOnline((room.members || []).find(m => m.id !== currentUser.id)?.id), room.is_group ? null : getAvatarUrlById((room.members || []).find(m => m.id !== currentUser.id)?.id))}
           <h3 class="mt-3 text-base font-bold">${escapeHtml(rName)}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${room.is_group ? 'Private Group' : 'Private 1-to-1 Chat'}</p>
@@ -2355,6 +2366,9 @@
             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Shared Photos (${photos.length})</h4>
             ${photos.length === 0 ? `<p class="text-xs text-slate-400">No active photos (auto-delete after 24h).</p>` : `<div class="grid grid-cols-3 gap-1.5">${photos.map(u => `<img data-info-lb="${escapeHtml(u)}" src="${escapeHtml(u)}" class="w-full aspect-square object-cover rounded-lg cursor-pointer" />`).join('')}</div>`}
           </div>`;
+        if (infoContent.dataset.lastHtml === _icHtml) return;
+        infoContent.innerHTML = _icHtml;
+        infoContent.dataset.lastHtml = _icHtml;
 
         document.getElementById('btnDeleteRoom').addEventListener('click', () => {
           askConfirm(`Delete chat with "${rName}"?`, 'This clears all messages only for you. The other person keeps them, and you can still message them anytime.', async () => {
