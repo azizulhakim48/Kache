@@ -68,6 +68,23 @@
 
     .msg-pressable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     @media (max-width: 767px) { .mobile-hidden { display: none !important; } }
+
+    /* WhatsApp-style subtle doodle chat wallpaper */
+    .chat-doodle-bg {
+      background-color: #f4f6f9;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.22'%3E%3Cpath d='M22 28c0-6 5-10 12-10s12 4 12 10-5 10-12 10l-8 5 2-6c-4-2-6-5-6-9z'/%3E%3Ccircle cx='96' cy='28' r='10'/%3E%3Cpath d='M92 31c2 3 6 3 8 0'/%3E%3Ccircle cx='93' cy='25' r='1' fill='%2394a3b8'/%3E%3Ccircle cx='99' cy='25' r='1' fill='%2394a3b8'/%3E%3Cpath d='M148 22c3-5 10-4 10 2 0 5-10 11-10 11s-10-6-10-11c0-6 7-7 10-2z'/%3E%3Cpolygon points='34,88 37,96 45,96 39,101 41,109 34,104 27,109 29,101 23,96 31,96'/%3E%3Cpath d='M84 94l18-10-6 20-5-7z'/%3E%3Cpath d='M142 86v16a5 5 0 1 1-4-4'/%3E%3Cpath d='M142 86l12-3v14a5 5 0 1 1-4-4'/%3E%3Crect x='22' y='140' width='22' height='16' rx='4'/%3E%3Ccircle cx='33' cy='148' r='4'/%3E%3Cpath d='M84 148c0-5 4-9 9-9s9 4 9 9-4 9-9 9c-1.5 0-3-.4-4-1l-6 2 2-5c-.6-1.5-1-3.2-1-5z'/%3E%3Cpath d='M144 142l4 4 8-8'/%3E%3Ccircle cx='150' cy='148' r='10'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+    .dark .chat-doodle-bg {
+      background-color: #0b1220;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23cbd5e1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.11'%3E%3Cpath d='M22 28c0-6 5-10 12-10s12 4 12 10-5 10-12 10l-8 5 2-6c-4-2-6-5-6-9z'/%3E%3Ccircle cx='96' cy='28' r='10'/%3E%3Cpath d='M92 31c2 3 6 3 8 0'/%3E%3Ccircle cx='93' cy='25' r='1' fill='%23cbd5e1'/%3E%3Ccircle cx='99' cy='25' r='1' fill='%23cbd5e1'/%3E%3Cpath d='M148 22c3-5 10-4 10 2 0 5-10 11-10 11s-10-6-10-11c0-6 7-7 10-2z'/%3E%3Cpolygon points='34,88 37,96 45,96 39,101 41,109 34,104 27,109 29,101 23,96 31,96'/%3E%3Cpath d='M84 94l18-10-6 20-5-7z'/%3E%3Cpath d='M142 86v16a5 5 0 1 1-4-4'/%3E%3Cpath d='M142 86l12-3v14a5 5 0 1 1-4-4'/%3E%3Crect x='22' y='140' width='22' height='16' rx='4'/%3E%3Ccircle cx='33' cy='148' r='4'/%3E%3Cpath d='M84 148c0-5 4-9 9-9s9 4 9 9-4 9-9 9c-1.5 0-3-.4-4-1l-6 2 2-5c-.6-1.5-1-3.2-1-5z'/%3E%3Cpath d='M144 142l4 4 8-8'/%3E%3Ccircle cx='150' cy='148' r='10'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+    .chat-custom-wp {
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
   </style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -173,8 +190,8 @@
           <button id="btnNewChat" title="New Private Chat or Group" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
-          <button id="btnLogout" title="Log Out" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950/50 flex items-center justify-center text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <button id="btnOpenSettings" title="Settings & Live Sharing" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
           </button>
         </div>
       </div>
@@ -195,14 +212,6 @@
           <button data-filter="groups" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Groups</button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnBubbleToggle" title="Toggle Chat Bubbles" class="w-6 h-6 rounded-full bg-blue-100 text-[#0084FF] dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center transition">
-            <svg id="iconBubbleOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            <svg id="iconBubbleOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
-          </button>
-          <button id="btnNotifToggle" title="Toggle Notifications" class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition">
-            <svg id="iconBellOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <svg id="iconBellOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-          </button>
           <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Private</span>
         </div>
       </div>
@@ -263,7 +272,7 @@
       </div>
 
       <!-- Messages -->
-      <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 bg-white dark:bg-slate-900"></div>
+      <div id="messagesContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2 chat-doodle-bg"></div>
 
       <!-- Reply Preview -->
       <div id="replyBar" class="hidden px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
@@ -313,15 +322,31 @@
         <div id="emojiGrid" class="grid grid-cols-8 gap-1 text-xl max-h-48 overflow-y-auto custom-scroll"></div>
       </div>
 
+      <!-- Plus Attach Menu -->
+      <div id="plusAttachMenu" class="hidden absolute bottom-16 left-3 sm:left-4 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-1.5 z-30 fade-in">
+        <button id="btnMenuCamera" type="button" class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 transition text-left">
+          <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/20 text-[#0084FF] flex items-center justify-center text-sm shrink-0">📷</span>
+          <span>Instant Photo</span>
+        </button>
+        <button id="btnMenuGallery" type="button" class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 transition text-left">
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0">🖼️</span>
+          <span>Gallery Photo</span>
+        </button>
+        <button id="btnMenuPdf" type="button" class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 transition text-left">
+          <span class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm shrink-0">📄</span>
+          <span>PDF (max 5 MB)</span>
+        </button>
+      </div>
+
       <!-- Composer -->
       <footer id="composerBar" class="shrink-0 px-3 sm:px-4 py-2.5 safe-bottom border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5 sm:gap-2">
         <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
         <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
-        <button id="btnAttachImage" title="Send photo from gallery" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-        </button>
-        <button id="btnCameraCapture" title="Take photo" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+        <button id="btnAttachImage" type="button" class="hidden" aria-hidden="true"></button>
+        <button id="btnCameraCapture" type="button" class="hidden" aria-hidden="true"></button>
+        <button id="btnPlusAttach" type="button" title="Attach Photo or PDF" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
         <button id="btnVoiceNote" title="Record voice note" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -334,6 +359,7 @@
         </div>
         <button id="btnSendOrLike" title="Send" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
           <svg id="iconLike" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          <span id="customLikeEmoji" class="hidden text-[20px] leading-none select-none"></span>
           <svg id="iconSend" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
         </button>
       </footer>
@@ -404,15 +430,78 @@
 
   <!-- PROFILE PHOTO MODAL -->
   <div id="avatarModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xs border border-slate-200 dark:border-slate-800 p-6 text-center">
-      <h4 class="text-base font-bold mb-1">Profile Photo</h4>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Auto-resized to tiny 160×160 (~5–12 KB) to stay fast &amp; save storage.</p>
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xs max-h-[90vh] overflow-y-auto custom-scroll border border-slate-200 dark:border-slate-800 p-5 text-center">
+      <h4 class="text-base font-bold mb-1">Profile &amp; Settings</h4>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Photo auto-resized to tiny 160×160 (~5–12 KB).</p>
       <div id="avatarModalPreview" class="w-24 h-24 mx-auto mb-5 rounded-full overflow-hidden bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white text-2xl font-bold shadow-md"></div>
       <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
       <div class="space-y-2">
-        <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold transition">Upload New Photo</button>
+        <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold transition">Upload Profile Photo</button>
         <button id="btnRemoveAvatar" type="button" class="hidden w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-semibold transition">Remove Photo</button>
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-left space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">App &amp; Live Sharing</p>
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold">🔔 Notifications</p>
+              <p class="text-[10px] text-slate-400">Message &amp; call alerts</p>
+            </div>
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="togNotifications" type="checkbox" class="sr-only peer" />
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-emerald-500 peer-focus:outline-none"></span>
+              <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
+            </span>
+          </label>
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold">💬 Chat Bubbles</p>
+              <p class="text-[10px] text-slate-400">Floating bubble on Android</p>
+            </div>
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="togChatBubbles" type="checkbox" class="sr-only peer" />
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
+            </span>
+          </label>
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold">🔋 Share Battery %</p>
+              <p class="text-[10px] text-slate-400">Show next to Active now</p>
+            </div>
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="togShareBattery" type="checkbox" class="sr-only peer" />
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
+            </span>
+          </label>
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold">📍 Share Live Location</p>
+              <p class="text-[10px] text-slate-400">Visible in chat info panel</p>
+            </div>
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="togShareLocation" type="checkbox" class="sr-only peer" />
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
+            </span>
+          </label>
+          <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold">📱 Share Top 5 App Usage</p>
+              <p class="text-[10px] text-slate-400">Android app • Today's usage</p>
+            </div>
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="togShareUsage" type="checkbox" class="sr-only peer" />
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
+            </span>
+          </label>
+          <button id="btnGrantUsageAccess" type="button" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-[#0084FF] text-[11px] font-semibold transition">Allow Android Usage Access</button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <button id="btnLogout" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Log Out</span>
+          </button>
           <button id="btnDeleteAccount" type="button" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">Delete Account Permanently</button>
         </div>
         <button id="btnCloseAvatarModal" type="button" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">Close</button>
@@ -1307,6 +1396,39 @@
       const infoContent = document.getElementById('infoContent');
       const messageInput = document.getElementById('messageInput');
       const iconLike = document.getElementById('iconLike');
+      const customLikeEmoji = document.getElementById('customLikeEmoji');
+      const QUICK_EMOJIS = ['👍','❤️','😂','😮','😢','🔥','🥰','😍','👏','🙏','💯','🎉','✨','😎','🤝','😘'];
+      function getQuickEmoji(roomId) {
+        if (!roomId) return '👍';
+        try { return localStorage.getItem('kache_quick_emoji_' + roomId) || '👍'; } catch (e) { return '👍'; }
+      }
+      function setQuickEmoji(roomId, emoji) {
+        if (!roomId || !emoji) return;
+        try { localStorage.setItem('kache_quick_emoji_' + roomId, emoji); } catch (e) {}
+        syncQuickEmojiBtn();
+      }
+      function syncQuickEmojiBtn() {
+        const hasInput = (messageInput && messageInput.value.trim().length > 0) || (typeof pendingPhoto !== 'undefined' && !!pendingPhoto);
+        if (hasInput) {
+          iconLike?.classList.add('hidden');
+          customLikeEmoji?.classList.add('hidden');
+          iconSend?.classList.remove('hidden');
+          return;
+        }
+        iconSend?.classList.add('hidden');
+        const r = getActiveRoom();
+        const qe = getQuickEmoji(r ? r.id : null);
+        if (!qe || qe === '👍') {
+          iconLike?.classList.remove('hidden');
+          customLikeEmoji?.classList.add('hidden');
+        } else {
+          iconLike?.classList.add('hidden');
+          if (customLikeEmoji) {
+            customLikeEmoji.textContent = qe;
+            customLikeEmoji.classList.remove('hidden');
+          }
+        }
+      }
       const iconSend = document.getElementById('iconSend');
       const replyBar = document.getElementById('replyBar');
       const emojiPicker = document.getElementById('emojiPicker');
@@ -1475,6 +1597,7 @@
             if (last) {
               const pfx = last.sender_id === currentUser.id ? 'You: ' : (r.is_group ? `${(last.sender_name || '').split(' ')[0]}: ` : '');
               if (last.media_type === 'image') prev = `${pfx}Sent a photo`;
+              else if (last.media_type === 'file') prev = `${pfx}Sent a PDF`;
               else if (last.media_type === 'voice') prev = `${pfx}Voice (${last.audio_duration || '0:02'})`;
               else { const _cl = parseCallLogText(last.text || ''); prev = _cl ? formatCallPreview(_cl) : `${pfx}${parseReplyText(last.text || '').body}`; }
             }
@@ -1554,9 +1677,15 @@
         headerAvatar.innerHTML = renderAvatar(rName, room.is_group, 'w-10 h-10', 'text-sm', headerOnline, room.is_group ? null : (otherMem?.avatar_url || getAvatarUrlById(otherMem?.id)));
         headerTitle.textContent = rName;
         const otherProf = otherMem ? (profiles.find(p => p.id === otherMem.id) || otherMem) : null;
+        const batBadge = (!room.is_group && otherProf && otherProf.share_battery && typeof otherProf.battery_level === 'number')
+          ? ` • ${otherProf.battery_charging ? '⚡' : '🔋'} ${Math.round(otherProf.battery_level)}%`
+          : '';
+        const locArea = (!room.is_group && otherProf && otherProf.share_location && otherProf.location_area)
+          ? ` - ${String(otherProf.location_area).trim()}`
+          : '';
         headerStatus.textContent = room.is_group
           ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
-          : (headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen));
+          : ((headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen)) + batBadge + locArea);
         headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
 
         const showCallBtns = !room.is_group && !!otherMem;
@@ -1565,13 +1694,14 @@
         if (_ba) _ba.classList.toggle('hidden', !showCallBtns);
         if (_bv) _bv.classList.toggle('hidden', !showCallBtns);
 
-        ['btnAudioCall','btnVideoCall','btnSearchInChat','btnToggleInfo','btnAttachImage','btnCameraCapture','btnVoiceNote','btnSendOrLike'].forEach(id => {
+        ['btnAudioCall','btnVideoCall','btnSearchInChat','btnToggleInfo','btnAttachImage','btnCameraCapture','btnPlusAttach','btnVoiceNote','btnSendOrLike'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.color = accent;
         });
 
         renderMessages(room);
         renderInfo(room);
+        syncQuickEmojiBtn();
       }
 
       function getClearedMap() {
@@ -1736,6 +1866,18 @@
               </div>`;
           } else if (m.media_type === 'voice' && (!m.media_url || isMediaExpired(m))) {
             body = `<div class="px-3.5 py-2 rounded-2xl text-xs italic bg-slate-100 dark:bg-slate-800 text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">Voice note auto-deleted after 24h</div>`;
+          } else if (m.media_type === 'file' && (!m.media_url || isMediaExpired(m))) {
+            body = `<div class="px-3.5 py-2 rounded-2xl text-xs italic bg-slate-100 dark:bg-slate-800 text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">PDF auto-deleted after 24h</div>`;
+          } else if (m.media_type === 'file' && m.media_url) {
+            const fname = escapeHtml(m.text || 'Document.pdf');
+            body = `
+              <a href="${escapeHtml(m.media_url)}" target="_blank" rel="noopener" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl max-w-[260px] shadow-sm transition ${isMe ? 'text-white rounded-br-md hover:opacity-95' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'}" style="${isMe ? `background-color:${accent};` : ''}">
+                <span class="w-9 h-9 rounded-xl ${isMe ? 'bg-white/20' : 'bg-rose-50 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400'} flex items-center justify-center text-base shrink-0">📄</span>
+                <span class="min-w-0 flex-1 text-left">
+                  <span class="block text-xs font-semibold truncate">${fname}</span>
+                  <span class="block text-[10px] ${isMe ? 'text-white/75' : 'text-slate-400'}">PDF • Tap to open</span>
+                </span>
+              </a>`;
           } else if (m.media_type === 'voice') {
             const playing = playingAudioId === m.id;
             const bars = [10,18,12,22,16,20,10,15,22,14,18,12];
@@ -1983,6 +2125,108 @@
             </div>
           </div>
 
+          <div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Emoji</h4>
+              <span class="text-base leading-none">${getQuickEmoji(room.id)}</span>
+            </div>
+            <div class="grid grid-cols-8 gap-1">
+              ${QUICK_EMOJIS.map(em => {
+                const active = getQuickEmoji(room.id) === em;
+                return `<button type="button" data-qe="${em}" class="h-8 rounded-lg text-base flex items-center justify-center transition ${active ? 'bg-blue-100 dark:bg-blue-500/25 ring-2 ring-[#0084FF]' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${em}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Chat Wallpaper</h4>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnWpDoodle" type="button" class="py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-[#0084FF] text-[11px] font-semibold transition">Doodle</button>
+              <button id="btnWpPhoto" type="button" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition">My Photo</button>
+              <button id="btnWpPlain" type="button" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition">Plain</button>
+            </div>
+            <input id="wpFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          ${(() => {
+            if (room.is_group) return '';
+            const om = (room.members || []).find(m => m.id !== currentUser.id);
+            const op = om ? (profiles.find(p => p.id === om.id) || om) : null;
+            if (!op) return '';
+            let extra = '';
+            // 1. Battery Percentage (always shown right below Chat Wallpaper)
+            const batShared = op.share_battery && typeof op.battery_level === 'number';
+            if (batShared) {
+              const lvl = Math.max(0, Math.min(100, Math.round(op.battery_level)));
+              const barColor = lvl <= 20 ? 'bg-rose-500' : (lvl <= 50 ? 'bg-amber-500' : 'bg-emerald-500');
+              extra += `<div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">🔋 Battery</h4>
+                  <span class="text-xs font-bold">${op.battery_charging ? '⚡ Charging' : '🔋'} ${lvl}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all" style="width:${lvl}%"></div>
+                </div>
+              </div>`;
+            } else {
+              extra += `<div class="w-full text-left py-3 border-b border-slate-100 dark:border-slate-800">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5 flex items-center gap-1">🔋 Battery</h4>
+                <p class="text-[11px] text-slate-400">Not shared yet (turn on in ⋮ Settings)</p>
+              </div>`;
+            }
+            // 2. Live Location (opens Google Maps pin where your own location also shows)
+            if (op.share_location && typeof op.location_lat === 'number' && typeof op.location_lng === 'number') {
+              const mapUrl = `https://www.google.com/maps/search/?api=1&query=${op.location_lat},${op.location_lng}`;
+              const upd = op.location_updated_at ? formatLastActive(op.location_updated_at).replace('Active ', 'Updated ') : '';
+              const areaTxt = op.location_area ? ` — ${escapeHtml(String(op.location_area))}` : '';
+              extra += `<div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-1.5">
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">📍 Live Location${areaTxt}</h4>
+                  <span class="text-[10px] text-slate-400">${escapeHtml(upd)}</span>
+                </div>
+                <a href="${mapUrl}" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <span>📍 Open on Google Maps</span>
+                </a>
+              </div>`;
+            } else {
+              extra += `<div class="w-full text-left py-3 border-b border-slate-100 dark:border-slate-800">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">📍 Live Location</h4>
+                <p class="text-[11px] text-slate-400">Turn on in Settings (⋮) to share</p>
+              </div>`;
+            }
+            // 3. Top 5 Apps Today
+            if (op.share_usage && Array.isArray(op.app_usage) && op.app_usage.length > 0) {
+              const maxMin = Math.max(1, ...op.app_usage.map(a => Number(a.minutes) || 0));
+              const fmtDur = (m) => { const n = Math.max(0, Math.round(Number(m) || 0)); const h = Math.floor(n / 60); const r = n % 60; return h > 0 ? `${h}h ${r}m` : `${r}m`; };
+              extra += `<div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">📱 Top 5 Apps Today</h4>
+                  <span class="text-[10px] text-slate-400">${op.usage_updated_at ? escapeHtml(formatLastActive(op.usage_updated_at).replace('Active ', '')) : ''}</span>
+                </div>
+                <div class="space-y-2">
+                  ${op.app_usage.slice(0, 5).map(a => {
+                    const pct = Math.max(6, Math.round(((Number(a.minutes) || 0) / maxMin) * 100));
+                    return `<div>
+                      <div class="flex items-center justify-between text-[11px] mb-0.5">
+                        <span class="font-medium truncate pr-2">${escapeHtml(a.name || a.pkg || 'App')}</span>
+                        <span class="text-slate-500 dark:text-slate-400 font-semibold shrink-0">${fmtDur(a.minutes)}</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full bg-[#0084FF] rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            } else {
+              extra += `<div class="w-full text-left py-3 border-b border-slate-100 dark:border-slate-800">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">📱 Top 5 Apps Today</h4>
+                <p class="text-[11px] text-slate-400">Not shared yet (Android app)</p>
+              </div>`;
+            }
+            return extra;
+          })()}
+
           <div class="w-full text-left py-4 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-center justify-between mb-2">
               <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Members</h4>
@@ -2010,6 +2254,37 @@
         });
 
         infoContent.querySelectorAll('[data-tc]').forEach(b => b.addEventListener('click', () => { room.themeColor = b.dataset.tc; renderApp(); }));
+        infoContent.querySelectorAll('[data-qe]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setQuickEmoji(room.id, btn.dataset.qe);
+            renderInfo(room);
+            showToast('Quick emoji set to ' + btn.dataset.qe);
+          });
+        });
+        document.getElementById('btnWpDoodle')?.addEventListener('click', () => { saveChatWallpaper('doodle'); showToast('Doodle wallpaper applied'); });
+        document.getElementById('btnWpPlain')?.addEventListener('click', () => { saveChatWallpaper('plain'); showToast('Plain background applied'); });
+        document.getElementById('btnWpPhoto')?.addEventListener('click', () => document.getElementById('wpFileInput')?.click());
+        document.getElementById('wpFileInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 900;
+              const scale = Math.min(1, maxW / img.width);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              const dataUrl = c.toDataURL('image/jpeg', 0.72);
+              saveChatWallpaper(dataUrl);
+              showToast('Custom photo wallpaper set!');
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
         infoContent.querySelectorAll('[data-info-lb]').forEach(el => el.addEventListener('click', () => {
           document.getElementById('lightboxImg').src = el.dataset.infoLb;
           document.getElementById('lightboxModal').classList.remove('hidden');
@@ -2230,7 +2505,8 @@
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
         try {
-          let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
+          let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen, share_battery, battery_level, battery_charging, share_location, location_lat, location_lng, location_area, location_updated_at, share_usage, app_usage, usage_updated_at').order('created_at', { ascending: true });
+          if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, avatar_url').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email').order('created_at', { ascending: true });
@@ -2364,7 +2640,7 @@
         if (!isDemo && supa && fileBlob) {
           try {
             const path = `${room.id}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${fileExt}`;
-            const finalContentType = contentType || fileBlob.type || (media_type === 'image' ? 'image/jpeg' : 'audio/webm');
+            const finalContentType = contentType || fileBlob.type || (media_type === 'image' ? 'image/jpeg' : (media_type === 'file' ? 'application/pdf' : 'audio/webm'));
             const { error: uErr } = await supa.storage.from('chat-media').upload(path, fileBlob, {
               upsert: false,
               contentType: finalContentType,
@@ -2385,8 +2661,7 @@
         replyTarget = null;
         replyBar.classList.add('hidden');
         emojiPicker.classList.add('hidden');
-        iconLike.classList.remove('hidden');
-        iconSend.classList.add('hidden');
+        syncQuickEmojiBtn();
 
         if (isDemo) {
           room.messages.push({
@@ -2463,7 +2738,23 @@
       function startDemo() {
         isDemo = true;
         currentUser = { id: 'demo_hakim', display_name: 'Hakim', email: 'hakim@demo.local', phone: '01700000001' };
-        profiles = [currentUser, { id: 'demo_abir', display_name: 'Abir', email: 'abir@demo.local', phone: '01700000002' }];
+        const _demoNow = new Date().toISOString();
+        profiles = [
+          currentUser,
+          {
+            id: 'demo_abir', display_name: 'Abir', email: 'abir@demo.local', phone: '01700000002',
+            last_seen: _demoNow,
+            share_battery: true, battery_level: 78, battery_charging: true,
+            share_location: true, location_lat: 23.7104, location_lng: 90.4074, location_area: 'Dhaka', location_updated_at: _demoNow,
+            share_usage: true, app_usage: [
+              { name: 'YouTube', minutes: 95 },
+              { name: 'WhatsApp', minutes: 64 },
+              { name: 'Facebook', minutes: 48 },
+              { name: 'Chrome', minutes: 37 },
+              { name: 'Kache', minutes: 26 }
+            ], usage_updated_at: _demoNow
+          }
+        ];
         rooms = [{
           id: 'r_abir', name: 'Abir', is_group: false, themeColor: '#0084FF', members: profiles,
           messages: [{ id: 'dm1', sender_id: 'demo_abir', sender_name: 'Abir', text: 'Tap message to react, reply, or delete!', created_at: new Date().toISOString(), reactions: ['❤️'] }],
@@ -2724,7 +3015,7 @@
       });
 
       // Controls
-      document.getElementById('btnNotifToggle').addEventListener('click', async () => {
+      document.getElementById('btnNotifToggle')?.addEventListener('click', async () => {
         unlockAudio();
         const isCurrentlyOn = !notifMuted && ('Notification' in window) && Notification.permission === 'granted';
         if (isCurrentlyOn) {
@@ -2771,7 +3062,7 @@
 
       messageInput.addEventListener('input', () => {
         const has = messageInput.value.trim().length > 0 || !!pendingPhoto;
-        iconLike.classList.toggle('hidden', has);
+        syncQuickEmojiBtn();
         iconSend.classList.toggle('hidden', !has);
       });
       function clearPendingPhoto() {
@@ -2779,7 +3070,7 @@
         photoPreviewThumb.src = '';
         photoPreviewBar.classList.add('hidden');
         const has = messageInput.value.trim().length > 0;
-        iconLike.classList.toggle('hidden', has);
+        syncQuickEmojiBtn();
         iconSend.classList.toggle('hidden', !has);
       }
 
@@ -2798,7 +3089,7 @@
         }
         const txt = messageInput.value.trim();
         if (txt) await sendMessage({ text: txt });
-        else if (defaultLike) await sendMessage({ text: '👍' });
+        else if (defaultLike) await sendMessage({ text: getQuickEmoji(getActiveRoom()?.id) });
       }
 
       messageInput.addEventListener('keydown', e => {
@@ -2815,7 +3106,7 @@
 
       document.getElementById('emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center">${e}</button>`).join('');
       document.getElementById('emojiGrid').querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => {
-        messageInput.value += b.dataset.e; iconLike.classList.add('hidden'); iconSend.classList.remove('hidden'); messageInput.focus();
+        messageInput.value += b.dataset.e; syncQuickEmojiBtn(); messageInput.focus();
       }));
       document.getElementById('btnEmoji').addEventListener('click', () => emojiPicker.classList.toggle('hidden'));
       document.getElementById('btnCloseEmoji').addEventListener('click', () => emojiPicker.classList.add('hidden'));
@@ -2862,6 +3153,47 @@
 
       // Direct Camera Capture button
       document.getElementById('btnCameraCapture').addEventListener('click', () => document.getElementById('cameraFileInput').click());
+      const plusAttachMenu = document.getElementById('plusAttachMenu');
+      const btnPlusAttach = document.getElementById('btnPlusAttach');
+      const pdfFileInput = document.getElementById('pdfFileInput');
+      btnPlusAttach?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (emojiPicker) emojiPicker.classList.add('hidden');
+        plusAttachMenu?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (plusAttachMenu && !plusAttachMenu.classList.contains('hidden')) {
+          if (!plusAttachMenu.contains(e.target) && !btnPlusAttach?.contains(e.target)) {
+            plusAttachMenu.classList.add('hidden');
+          }
+        }
+      });
+      document.getElementById('btnMenuCamera')?.addEventListener('click', () => {
+        plusAttachMenu?.classList.add('hidden');
+        document.getElementById('cameraFileInput').click();
+      });
+      document.getElementById('btnMenuGallery')?.addEventListener('click', () => {
+        plusAttachMenu?.classList.add('hidden');
+        document.getElementById('imageFileInput').click();
+      });
+      document.getElementById('btnMenuPdf')?.addEventListener('click', () => {
+        plusAttachMenu?.classList.add('hidden');
+        pdfFileInput?.click();
+      });
+      pdfFileInput?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (!isPdf) { showToast('Please select a PDF file.'); return; }
+        if (file.size > 5 * 1024 * 1024) { showToast('PDF must be 5 MB or smaller.'); return; }
+        if (isDemo) {
+          await sendMessage({ text: file.name, media_type: 'file', media_url: URL.createObjectURL(file) });
+        } else {
+          showToast('Uploading PDF...');
+          await sendMessage({ text: file.name, media_type: 'file', fileBlob: file, fileExt: 'pdf', contentType: 'application/pdf' });
+        }
+      });
       document.getElementById('cameraFileInput').addEventListener('change', e => {
         handlePickedImageFile(e.target.files[0]);
         e.target.value = '';
@@ -3095,7 +3427,8 @@
         if (isDemo || !supa || livePhoneFetching) return;
         livePhoneFetching = true;
         try {
-          let r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
+          let r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen, share_battery, battery_level, battery_charging, share_location, location_lat, location_lng, location_area, location_updated_at, share_usage, app_usage, usage_updated_at').order('created_at', { ascending: true });
+          if (r.error) r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
           if (r.error) r = await supa.from('profiles').select('id, display_name, email, phone, avatar_url').order('created_at', { ascending: true });
           if (!r.error && Array.isArray(r.data)) profiles = r.data;
         } catch (e) {}
@@ -3875,8 +4208,243 @@
         });
       });
 
+      // ==================== OPT-IN LIVE SHARING (BATTERY / LOCATION / TOP 5 APPS) ====================
+      const togShareBattery = document.getElementById('togShareBattery');
+      const togShareLocation = document.getElementById('togShareLocation');
+      const togShareUsage = document.getElementById('togShareUsage');
+      const btnGrantUsageAccess = document.getElementById('btnGrantUsageAccess');
+
+      function getSharePrefs() {
+        try {
+          return {
+            battery: localStorage.getItem('kache_share_battery') === '1',
+            location: localStorage.getItem('kache_share_location') === '1',
+            usage: localStorage.getItem('kache_share_usage') === '1'
+          };
+        } catch (e) { return { battery: false, location: false, usage: false }; }
+      }
+
+      async function syncShareTogglesUI() {
+        const p = getSharePrefs();
+        if (togShareBattery) togShareBattery.checked = p.battery;
+        if (togShareLocation) togShareLocation.checked = p.location;
+        if (togShareUsage) togShareUsage.checked = p.usage;
+        if (btnGrantUsageAccess) {
+          btnGrantUsageAccess.classList.add('hidden');
+          if (p.usage && isNativeApp()) {
+            const KS = getNativePlugin('KacheStatus');
+            if (KS && KS.hasUsagePermission) {
+              try {
+                const res = await KS.hasUsagePermission();
+                if (!res || !res.granted) btnGrantUsageAccess.classList.remove('hidden');
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      async function readMyBattery() {
+        const KS = getNativePlugin('KacheStatus');
+        if (isNativeApp() && KS && KS.getBattery) {
+          try {
+            const b = await KS.getBattery();
+            if (b && typeof b.level === 'number' && b.level >= 0) {
+              return { level: Math.round(b.level), charging: !!b.charging };
+            }
+          } catch (e) {}
+        }
+        if (navigator.getBattery) {
+          try {
+            const b = await navigator.getBattery();
+            return { level: Math.round((b.level || 0) * 100), charging: !!b.charging };
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function readMyLocation() {
+        return new Promise((resolve) => {
+          if (!navigator.geolocation) { resolve(null); return; }
+          navigator.geolocation.getCurrentPosition(
+            pos => resolve({ lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) }),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+          );
+        });
+      }
+
+      async function syncMyLiveSharing(forceLoc = false) {
+        if (isDemo || !supa || !currentUser) return;
+        const p = getSharePrefs();
+        const upd = {
+          share_battery: p.battery,
+          share_location: p.location,
+          share_usage: p.usage
+        };
+
+        if (p.battery) {
+          const bat = await readMyBattery();
+          if (bat) {
+            upd.battery_level = bat.level;
+            upd.battery_charging = bat.charging;
+          }
+        } else {
+          upd.battery_level = null;
+          upd.battery_charging = false;
+        }
+
+        if (p.location && (forceLoc || document.visibilityState === 'visible')) {
+          const loc = await readMyLocation();
+          if (loc) {
+            upd.location_lat = loc.lat;
+            upd.location_lng = loc.lng;
+            upd.location_updated_at = new Date().toISOString();
+            try {
+              const ctrl = new AbortController();
+              const t = setTimeout(() => ctrl.abort(), 4500);
+              const rg = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${loc.lat}&lon=${loc.lng}&zoom=10&accept-language=en`, { signal: ctrl.signal });
+              clearTimeout(t);
+              if (rg.ok) {
+                const j = await rg.json();
+                const addr = j && j.address ? j.address : {};
+                const rawArea = addr.state_district || addr.city || addr.county || addr.town || addr.state || '';
+                if (rawArea) upd.location_area = String(rawArea).replace(/\s*(District|Division)$/i, '').trim();
+              }
+            } catch (e) {}
+          }
+        } else if (!p.location) {
+          upd.location_lat = null;
+          upd.location_lng = null;
+          upd.location_area = null;
+        }
+
+        if (p.usage && isNativeApp()) {
+          const KS = getNativePlugin('KacheStatus');
+          if (KS && KS.getTopApps) {
+            try {
+              const res = await KS.getTopApps();
+              if (res && Array.isArray(res.apps)) {
+                upd.app_usage = res.apps.slice(0, 5);
+                upd.usage_updated_at = new Date().toISOString();
+              }
+            } catch (e) {}
+          }
+        } else if (!p.usage) {
+          upd.app_usage = null;
+        }
+
+        try {
+          await supa.from('profiles').update(upd).eq('id', currentUser.id);
+          const me = profiles.find(x => x.id === currentUser.id);
+          if (me) Object.assign(me, upd);
+        } catch (e) {}
+      }
+
+      document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
+        openAvatarModal();
+        syncShareTogglesUI();
+      });
+      document.getElementById('btnOpenAvatarModal')?.addEventListener('click', () => {
+        syncShareTogglesUI();
+      });
+
+      togShareBattery?.addEventListener('change', async () => {
+        try { localStorage.setItem('kache_share_battery', togShareBattery.checked ? '1' : '0'); } catch (e) {}
+        await syncMyLiveSharing(false);
+        showToast(togShareBattery.checked ? 'Battery sharing ON' : 'Battery sharing OFF');
+      });
+      togShareLocation?.addEventListener('change', async () => {
+        try { localStorage.setItem('kache_share_location', togShareLocation.checked ? '1' : '0'); } catch (e) {}
+        await syncMyLiveSharing(true);
+        showToast(togShareLocation.checked ? 'Live location sharing ON' : 'Live location sharing OFF');
+      });
+      togShareUsage?.addEventListener('change', async () => {
+        try { localStorage.setItem('kache_share_usage', togShareUsage.checked ? '1' : '0'); } catch (e) {}
+        await syncShareTogglesUI();
+        await syncMyLiveSharing(false);
+        if (togShareUsage.checked && !isNativeApp()) {
+          showToast('Top 5 App Usage requires the Kache Android app.');
+        } else {
+          showToast(togShareUsage.checked ? 'App usage sharing ON' : 'App usage sharing OFF');
+        }
+      });
+      btnGrantUsageAccess?.addEventListener('click', async () => {
+        const KS = getNativePlugin('KacheStatus');
+        if (KS && KS.openUsageSettings) {
+          try { await KS.openUsageSettings(); } catch (e) {}
+        }
+      });
+
+      // Refresh own shared status every 60s & friends' status every 30s
+      setInterval(() => {
+        if (!isDemo && currentUser && document.visibilityState === 'visible') {
+          const p = getSharePrefs();
+          if (p.battery || p.location || p.usage) syncMyLiveSharing(false);
+        }
+      }, 60000);
+      setInterval(async () => {
+        if (!isDemo && supa && currentUser && document.visibilityState === 'visible' && activeRoomId) {
+          await refreshProfilesForSearch();
+          renderApp();
+        }
+      }, 30000);
+
+      function applyChatWallpaper() {
+        const mc = document.getElementById('messagesContainer');
+        if (!mc) return;
+        let wp = 'doodle';
+        try { wp = localStorage.getItem('kache_chat_wp') || 'doodle'; } catch (e) {}
+        mc.classList.remove('chat-doodle-bg', 'chat-custom-wp', 'bg-white', 'dark:bg-slate-900');
+        mc.style.backgroundImage = '';
+        if (wp === 'plain') {
+          mc.classList.add('bg-white', 'dark:bg-slate-900');
+        } else if (wp.startsWith('data:image/')) {
+          mc.classList.add('chat-custom-wp');
+          mc.style.backgroundImage = `url("${wp}")`;
+        } else {
+          mc.classList.add('chat-doodle-bg');
+        }
+      }
+      function saveChatWallpaper(val) {
+        try { localStorage.setItem('kache_chat_wp', val); } catch (e) { showToast('Image too large for storage.'); }
+        applyChatWallpaper();
+      }
+
+      const togNotifications = document.getElementById('togNotifications');
+      const togChatBubbles = document.getElementById('togChatBubbles');
+      function syncAppTogglesInSettings() {
+        if (togNotifications) togNotifications.checked = !notifMuted;
+        if (togChatBubbles) togChatBubbles.checked = bubblesEnabled;
+      }
+      togNotifications?.addEventListener('change', async () => {
+        notifMuted = !togNotifications.checked;
+        try { localStorage.setItem('kache_notif_off', notifMuted ? '1' : '0'); } catch (e) {}
+        updateBellUI(!notifMuted);
+        if (!notifMuted) {
+          if ('Notification' in window && Notification.permission !== 'granted') {
+            try { await Notification.requestPermission(); } catch (e) {}
+          }
+          if (isNativeApp()) initNativeFcmPush();
+          showToast('Notifications ON');
+        } else {
+          showToast('Notifications OFF');
+        }
+      });
+      togChatBubbles?.addEventListener('change', () => {
+        bubblesEnabled = !!togChatBubbles.checked;
+        try { localStorage.setItem('kache_bubbles_on', bubblesEnabled ? '1' : '0'); } catch (e) {}
+        updateBubbleToggleUI();
+        showToast(bubblesEnabled ? 'Chat Bubbles ON' : 'Chat Bubbles OFF');
+      });
+
+      document.getElementById('btnOpenSettings')?.addEventListener('click', syncAppTogglesInSettings);
+      document.getElementById('btnOpenAvatarModal')?.addEventListener('click', syncAppTogglesInSettings);
+
       // Boot
       applyTheme();
+      applyChatWallpaper();
+      syncAppTogglesInSettings();
+      syncShareTogglesUI();
       updateBubbleToggleUI();
       initNativeCapacitorFeatures();
       updateBellUI(!notifMuted && ('Notification' in window) && Notification.permission === 'granted');
