@@ -8,6 +8,8 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -450,3 +452,14 @@ jobs:
           name: Kache-APK
           path: Kache.apk
           retention-days: 30
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Kache Latest APK
+          body: Direct 1-tap download for the latest Kache Android APK.
+          make_latest: true
+          files: Kache.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
