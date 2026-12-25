@@ -284,8 +284,8 @@
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
           </button>
           <div class="min-w-0">
-            <h1 class="text-xl font-bold tracking-tight leading-none truncate">Kache</h1>
-            <p id="mySubtitle" class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-300 mt-0.5 truncate">Built by Hakim</p>
+            <h1 class="text-xl font-bold tracking-tight leading-none truncate">Kache<span class="text-[9px] font-medium text-slate-400 dark:text-slate-500 ml-1 align-middle tracking-normal">• Built by Hakim</span></h1>
+            <p id="mySubtitle" class="text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 mt-0.5 truncate">Hakim</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -621,7 +621,7 @@
               <span>Update Your App</span>
             </span>
             <span id="updateBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-none">NEW</span>
-            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.5.1</span>
+            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.5.2</span>
           </button>
           <p id="updateStatusText" class="hidden text-[10px] text-slate-500 dark:text-slate-400 px-1 leading-snug"></p>
           <a id="btnDownloadApkLink" href="https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk" download="Kache.apk" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -1262,7 +1262,7 @@
         const LocalNotif = getNativePlugin('LocalNotifications');
         if (!LocalNotif) return false;
         try {
-          const id = ++nativeNotifSeq;
+          const id = Math.floor(Math.random() * 900000000) + 100000;
           if (isCall) lastNativeCallNotifId = id;
           await LocalNotif.schedule({
             notifications: [{
@@ -1279,7 +1279,7 @@
                 call_id: callObj?.callId || null,
                 peer_id: callObj?.peerId || null
               },
-              schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true }
+              schedule: { at: new Date(Date.now() + 100) }
             }]
           });
           return true;
@@ -1287,12 +1287,12 @@
           try {
             await LocalNotif.schedule({
               notifications: [{
-                id: ++nativeNotifSeq,
+                id: Math.floor(Math.random() * 900000000) + 100000,
                 title: title || 'Kache',
                 body: body || '',
                 smallIcon: 'ic_stat_kache',
                 iconColor: '#0D9488',
-                schedule: { at: new Date(Date.now() + 600) }
+                schedule: { at: new Date(Date.now() + 120) }
               }]
             });
             return true;
@@ -1316,7 +1316,7 @@
         try {
           if (!('Notification' in window) || Notification.permission !== 'granted') return;
           if (viewingNow) return;
-          const opts = { body, tag: 'kache-msg-' + (roomId || 'all'), renotify: true, vibrate: [100, 50, 100] };
+          const opts = { body, tag: 'kache-msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), renotify: true, vibrate: [150, 60, 150] };
           const reg = await ensureNotifSW();
           if (reg && reg.showNotification) {
             await reg.showNotification(title, opts);
@@ -1695,7 +1695,7 @@
         } else {
           myTopAvatar.textContent = initials(currentUser?.display_name || 'H');
         }
-        mySubtitle.textContent = `${currentUser?.display_name || 'Hakim'} • Built by Hakim`;
+        mySubtitle.textContent = currentUser?.display_name || 'Hakim';
         const connected = getConnectedFriends();
         modeBadge.textContent = isDemo ? 'Demo' : `${connected.length} saved`;
 
@@ -4817,7 +4817,7 @@
       document.getElementById('btnOpenSettings')?.addEventListener('click', syncAppTogglesInSettings);
 
       // ===== APP UPDATE CHECKER (GitHub / version.json) =====
-      const KACHE_APP_VERSION = '2.5.1';
+      const KACHE_APP_VERSION = '2.5.2';
       const KACHE_VERSION_URL = 'https://kache-lime.vercel.app/version.json';
       const KACHE_GITHUB_ACTIONS_URL = 'https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk';
       const KACHE_GITHUB_RELEASES_API = 'https://api.github.com/repos/azizulhakim48/Kache/releases/latest';

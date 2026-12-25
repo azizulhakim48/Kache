@@ -1,5 +1,5 @@
 {
-  "version": "2.5.1",
+  "version": "2.5.2",
   "apk_url": "https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk",
-  "notes": "Fix location area name visibility next to battery % in chat header + reliable reverse geocode"
+  "notes": "Fixed repeated notification delivery (unique IDs/tags, faster trigger) & updated Kache \u2022 Built by Hakim header"
 }
