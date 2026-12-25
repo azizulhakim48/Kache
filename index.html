@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Kache — Built by Hakim</title>
-  <meta name="theme-color" content="#0084FF" />
+  <meta name="theme-color" content="#0D9488" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kache" />
@@ -140,6 +140,28 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transform-origin: bottom left; }
     }
     .msg-anim { animation: kacheFadeIn 0.14s ease-out; }
+    /* Premium soft rose-silver ambient surfaces */
+    #sidebar, #infoPanel {
+      background: linear-gradient(180deg, rgba(250,252,252,0.98) 0%, rgba(241,245,249,0.98) 100%);
+    }
+    .dark #sidebar, .dark #infoPanel {
+      background: linear-gradient(180deg, rgba(13,18,28,0.99) 0%, rgba(15,23,36,0.99) 100%);
+    }
+    #chatPane > header {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: rgba(13, 148, 136, 0.16);
+    }
+    #composerBar {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top-color: rgba(13, 148, 136, 0.14);
+    }
+    #avatarModal > div, #confirmModal > div {
+      border-radius: 28px;
+      border-color: rgba(13, 148, 136, 0.22);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
     /* 120Hz GPU-composited ultra-smooth UI layers */
     #chatPane, #sidebar, #infoPanel, #plusAttachMenu, #emojiPicker, #avatarModal, #lightboxModal, #confirmModal {
       backface-visibility: hidden;
@@ -174,7 +196,7 @@
 <body class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200">
 
   <!-- MOBILE PWA INSTALL BANNER -->
-  <div id="installBanner" class="hidden fixed top-0 left-0 right-0 z-[70] bg-[#0084FF] text-white px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-lg">
+  <div id="installBanner" class="hidden fixed top-0 left-0 right-0 z-[70] bg-[#0D9488] text-white px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-lg">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
         <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.905 1.454 5.495 3.727 7.19V22l3.404-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.276S17.523 2 12 2z"/></svg>
@@ -185,7 +207,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnInstallApp" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#0084FF] text-[11px] font-bold shadow-sm hover:bg-blue-50 transition">Install</button>
+      <button id="btnInstallApp" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#0D9488] text-[11px] font-bold shadow-sm hover:bg-teal-50/90 transition">Install</button>
       <button id="btnDismissInstall" type="button" aria-label="Close" class="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center text-white/90 text-base leading-none">×</button>
     </div>
   </div>
@@ -194,17 +216,17 @@
   <div id="authScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-7 sm:p-8 fade-in">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 mb-3">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#14B8A6] to-[#334155] flex items-center justify-center shadow-lg shadow-blue-500/25 mb-3">
           <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.905 1.454 5.495 3.727 7.19V22l3.404-1.869c.909.252 1.871.388 2.869.388 5.523 0 10-4.145 10-9.276S17.523 2 12 2z"/>
           </svg>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">Kache</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private Messenger • <span class="font-semibold text-[#0084FF]">Built by Hakim</span></p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private Messenger • <span class="font-semibold text-[#0D9488]">Built by Hakim</span></p>
       </div>
 
       <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-5">
-        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition">Log In</button>
+        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0D9488] dark:text-teal-300 shadow-sm transition">Log In</button>
         <button id="authTabSignup" type="button" class="py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 transition">Sign Up</button>
       </div>
 
@@ -214,38 +236,38 @@
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
-          <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
-          <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
-        <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition">Log In to Kache</button>
+        <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition">Log In to Kache</button>
       </form>
 
       <form id="signupForm" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Your Name</label>
-          <input id="signupName" type="text" required maxlength="28" placeholder="e.g. Tanvir Ahmed" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="signupName" type="text" required maxlength="28" placeholder="e.g. Tanvir Ahmed" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mobile / WhatsApp Number</label>
-          <input id="signupPhone" type="tel" required minlength="8" maxlength="18" placeholder="e.g. 01712345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="signupPhone" type="tel" required minlength="8" maxlength="18" placeholder="e.g. 01712345678" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
-          <input id="signupEmail" type="email" required placeholder="friend@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="signupEmail" type="email" required placeholder="friend@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password (min 6 characters)</label>
-          <input id="signupPassword" type="password" required minlength="6" placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="signupPassword" type="password" required minlength="6" placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
-        <button id="btnSignupSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition">Create Account</button>
+        <button id="btnSignupSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition">Create Account</button>
       </form>
 
       <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <span class="text-[11px] text-slate-400">Private 1-to-1 &amp; Group Security</span>
-        <button id="btnEnterDemo" type="button" class="text-[11px] font-semibold text-[#0084FF] hover:underline">Preview Demo Mode</button>
+        <button id="btnEnterDemo" type="button" class="text-[11px] font-semibold text-[#0D9488] hover:underline">Preview Demo Mode</button>
       </div>
     </div>
   </div>
@@ -258,12 +280,12 @@
       <div class="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btnOpenAvatarModal" type="button" title="Change profile photo" class="relative shrink-0 group focus:outline-none">
-            <div id="myTopAvatar" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm ring-0 group-hover:ring-2 group-hover:ring-[#0084FF]/60 transition">H</div>
+            <div id="myTopAvatar" class="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-[#14B8A6] to-[#334155] flex items-center justify-center text-white font-bold text-sm shadow-sm ring-0 group-hover:ring-2 group-hover:ring-[#0D9488]/60 transition">H</div>
             <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
           </button>
           <div class="min-w-0">
             <h1 class="text-xl font-bold tracking-tight leading-none truncate">Kache</h1>
-            <p id="mySubtitle" class="text-[10px] font-semibold text-[#0084FF] dark:text-blue-400 mt-0.5 truncate">Built by Hakim</p>
+            <p id="mySubtitle" class="text-[10px] font-semibold text-[#0D9488] dark:text-teal-300 mt-0.5 truncate">Built by Hakim</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -285,14 +307,14 @@
       <div class="px-4 pb-2.5">
         <div class="relative flex items-center">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="chatSearchInput" type="text" placeholder="Search chat or mobile number..." class="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0084FF]/40 transition" />
+          <input id="chatSearchInput" type="text" placeholder="Search chat or mobile number..." class="w-full pl-9 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40 transition" />
         </div>
       </div>
 
       <!-- Filters -->
       <div class="px-4 pb-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <button data-filter="all" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition bg-blue-50 text-[#0084FF] dark:bg-blue-500/20 dark:text-blue-400">All</button>
+          <button data-filter="all" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition bg-teal-50/90 text-[#0D9488] dark:bg-teal-400/20 dark:text-teal-300">All</button>
           <button data-filter="direct" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Direct</button>
           <button data-filter="groups" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold transition text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Groups</button>
         </div>
@@ -310,18 +332,17 @@
       <div id="conversationList" class="flex-1 overflow-y-auto custom-scroll px-2 py-2 space-y-0.5"></div>
 
       <!-- Create Group Footer -->
-      <div class="px-3.5 pt-2.5 pb-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 flex flex-col gap-1.5">
-        <button id="btnQuickCreateGroup" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] dark:text-blue-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-          <span>Create Group</span>
-        </button>
+      <div class="px-3.5 pt-2.5 pb-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 flex flex-col gap-1.5">
+        <div class="w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-slate-100 via-teal-50/60 to-slate-100 dark:from-slate-800/90 dark:via-teal-500/10 dark:to-slate-800/80 border border-teal-200/60 dark:border-teal-400/20 text-[#0F766E] dark:text-teal-200 text-xs font-semibold flex items-center justify-center gap-1.5 tracking-wide">
+          <span>দূরের মানুষ থাকুক 'কাছে' ❤️</span>
+        </div>
         <p class="text-[10px] text-center text-slate-400 dark:text-slate-500">All copyright reserved by Azizul Hakim</p>
       </div>
     </aside>
 
     <!-- MAIN CHAT PANE -->
     <main id="chatPane" class="flex-1 flex flex-col h-full min-h-0 min-w-0 bg-white dark:bg-slate-900 relative mobile-hidden">
-      <header class="h-16 shrink-0 px-3 sm:px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-10">
+      <header class="min-h-[64px] py-1.5 shrink-0 px-2.5 sm:px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-10">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btnBackMobile" class="md:hidden w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -329,7 +350,7 @@
           <div id="headerAvatar" class="shrink-0"></div>
           <div class="min-w-0">
             <h2 id="headerTitle" class="text-[15px] font-semibold leading-tight truncate">Welcome to Kache</h2>
-            <p id="headerStatus" class="text-xs text-slate-500 dark:text-slate-400 truncate">Select a friend or create a group</p>
+            <p id="headerStatus" class="text-[11px] sm:text-xs leading-tight text-slate-500 dark:text-slate-400 break-words">Select a friend or create a group</p>
           </div>
         </div>
         <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
@@ -361,8 +382,8 @@
 
       <!-- Reply Preview -->
       <div id="replyBar" class="hidden px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
-        <div class="min-w-0 border-l-2 border-[#0084FF] pl-2.5">
-          <p id="replySender" class="text-xs font-semibold text-[#0084FF]"></p>
+        <div class="min-w-0 border-l-2 border-[#0D9488] pl-2.5">
+          <p id="replySender" class="text-xs font-semibold text-[#0D9488]"></p>
           <p id="replyPreview" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
         </div>
         <button id="btnCancelReply" class="w-7 h-7 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 shrink-0">
@@ -382,7 +403,7 @@
             <p id="photoPreviewMeta" class="text-[11px] text-slate-400 truncate">Auto-compressed • auto-deletes in 24h</p>
           </div>
         </div>
-        <button id="btnSendPhotoNow" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#0084FF] hover:bg-blue-600 shrink-0 transition">Send</button>
+        <button id="btnSendPhotoNow" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] shrink-0 transition">Send</button>
       </div>
 
       <!-- Voice Recording -->
@@ -410,7 +431,7 @@
       <!-- Plus Attach Menu -->
       <div id="plusAttachMenu" class="hidden absolute bottom-16 left-3 sm:left-4 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-1.5 z-30 fade-in">
         <button id="btnMenuCamera" type="button" class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 transition text-left">
-          <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/20 text-[#0084FF] flex items-center justify-center text-sm shrink-0">📷</span>
+          <span class="w-7 h-7 rounded-lg bg-teal-50/90 dark:bg-teal-400/20 text-[#0D9488] flex items-center justify-center text-sm shrink-0">📷</span>
           <span>Instant Photo</span>
         </button>
         <button id="btnMenuGallery" type="button" class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 transition text-left">
@@ -430,10 +451,10 @@
         <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
         <button id="btnAttachImage" type="button" class="hidden" aria-hidden="true"></button>
         <button id="btnCameraCapture" type="button" class="hidden" aria-hidden="true"></button>
-        <button id="btnPlusAttach" type="button" title="Attach Photo or PDF" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+        <button id="btnPlusAttach" type="button" title="Attach Photo or PDF" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition text-[#0D9488]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <button id="btnVoiceNote" title="Record voice note" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+        <button id="btnVoiceNote" title="Record voice note" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0D9488]">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>
         <div class="flex-1 flex items-center bg-slate-100 dark:bg-slate-800 rounded-full px-3.5 py-1.5 min-w-0">
@@ -442,7 +463,7 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           </button>
         </div>
-        <button id="btnSendOrLike" title="Send" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0084FF]">
+        <button id="btnSendOrLike" title="Send" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 transition text-[#0D9488]">
           <svg id="iconLike" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
           <span id="customLikeEmoji" class="hidden text-[20px] leading-none select-none"></span>
           <svg id="iconSend" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
@@ -459,7 +480,7 @@
       </div>
       <div id="infoContent" class="flex flex-col items-center text-center pt-2"></div>
       <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
-        <p class="text-[11px] text-slate-400">Kache • <span class="font-semibold text-[#0084FF] dark:text-blue-400">Built by Hakim</span></p>
+        <p class="text-[11px] text-slate-400">Kache • <span class="font-semibold text-[#0D9488] dark:text-teal-300">Built by Hakim</span></p>
       </div>
     </aside>
   </div>
@@ -475,15 +496,15 @@
       </div>
 
       <div class="px-5 pt-3 flex gap-3 border-b border-slate-100 dark:border-slate-800">
-        <button id="tabDirect" class="pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0084FF] text-[#0084FF]">Private Chat (1-to-1)</button>
+        <button id="tabDirect" class="pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0D9488] text-[#0D9488]">Private Chat (1-to-1)</button>
         <button id="tabGroup" class="pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500">Create Group</button>
       </div>
 
       <div id="panelDirect" class="p-5 space-y-3">
         <p class="text-xs text-slate-500 dark:text-slate-400">Find someone by their exact <strong>Mobile / WhatsApp number</strong>. Once you chat, they stay saved in your list.</p>
         <div class="flex gap-2">
-          <input id="directPhoneSearch" type="tel" placeholder="Enter mobile number..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
-          <button id="btnFindByPhone" type="button" class="px-4 py-2 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold shrink-0 transition">Find</button>
+          <input id="directPhoneSearch" type="tel" placeholder="Enter mobile number..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
+          <button id="btnFindByPhone" type="button" class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0 transition">Find</button>
         </div>
         <div id="directFriendsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
       </div>
@@ -491,16 +512,16 @@
       <form id="formCreateGroup" class="hidden p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Group Name</label>
-          <input id="inputGroupName" type="text" required maxlength="32" placeholder="e.g. Friends Adda" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+          <input id="inputGroupName" type="text" required maxlength="32" placeholder="e.g. Friends Adda" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-semibold text-slate-500 dark:text-slate-400">Select Friends</label>
-            <span id="groupSelectCount" class="text-[11px] font-bold text-[#0084FF]">0 selected</span>
+            <span id="groupSelectCount" class="text-[11px] font-bold text-[#0D9488]">0 selected</span>
           </div>
           <div id="groupMembersSelect" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll"></div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-sm font-semibold transition">Create Private Group</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-semibold transition">Create Private Group</button>
       </form>
     </div>
   </div>
@@ -518,11 +539,22 @@
     <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xs max-h-[90vh] overflow-y-auto custom-scroll border border-slate-200 dark:border-slate-800 p-5 text-center">
       <h4 class="text-base font-bold mb-1">Profile &amp; Settings</h4>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Photo auto-resized to tiny 160×160 (~5–12 KB).</p>
-      <div id="avatarModalPreview" class="w-24 h-24 mx-auto mb-5 rounded-full overflow-hidden bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-white text-2xl font-bold shadow-md"></div>
+      <div id="avatarModalPreview" class="w-24 h-24 mx-auto mb-5 rounded-full overflow-hidden bg-gradient-to-br from-[#14B8A6] to-[#334155] flex items-center justify-center text-white text-2xl font-bold shadow-md"></div>
       <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
       <div class="space-y-2">
-        <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold transition">Upload Profile Photo</button>
+        <button id="btnPickAvatar" type="button" class="w-full py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold transition">Upload Profile Photo</button>
         <button id="btnRemoveAvatar" type="button" class="hidden w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-semibold transition">Remove Photo</button>
+        <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-left space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">Account</p>
+          <div class="flex items-center gap-1.5">
+            <input id="inputChangeName" type="text" maxlength="40" placeholder="New display name" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40" />
+            <button id="btnSaveName" type="button" class="px-3 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] font-semibold shrink-0 transition">Save</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="inputNewPassword" type="password" minlength="6" placeholder="New password (6+ chars)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40" />
+            <button id="btnSavePassword" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-[11px] font-semibold shrink-0 transition">Update</button>
+          </div>
+        </div>
         <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 text-left space-y-2.5">
           <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">App &amp; Live Sharing</p>
           <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
@@ -543,7 +575,7 @@
             </div>
             <span class="relative inline-flex items-center shrink-0">
               <input id="togChatBubbles" type="checkbox" class="sr-only peer" />
-              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0D9488] peer-focus:outline-none"></span>
               <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
             </span>
           </label>
@@ -554,7 +586,7 @@
             </div>
             <span class="relative inline-flex items-center shrink-0">
               <input id="togShareBattery" type="checkbox" class="sr-only peer" />
-              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0D9488] peer-focus:outline-none"></span>
               <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
             </span>
           </label>
@@ -565,7 +597,7 @@
             </div>
             <span class="relative inline-flex items-center shrink-0">
               <input id="togShareLocation" type="checkbox" class="sr-only peer" />
-              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0D9488] peer-focus:outline-none"></span>
               <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
             </span>
           </label>
@@ -576,20 +608,20 @@
             </div>
             <span class="relative inline-flex items-center shrink-0">
               <input id="togShareUsage" type="checkbox" class="sr-only peer" />
-              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0084FF] peer-focus:outline-none"></span>
+              <span class="w-10 h-[22px] bg-slate-300 dark:bg-slate-600 rounded-full transition-colors peer-checked:bg-[#0D9488] peer-focus:outline-none"></span>
               <span class="pointer-events-none absolute left-[2px] top-[2px] w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-[18px]"></span>
             </span>
           </label>
-          <button id="btnGrantUsageAccess" type="button" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-[#0084FF] text-[11px] font-semibold transition">Allow Android Usage Access</button>
+          <button id="btnGrantUsageAccess" type="button" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-teal-50/90 hover:bg-teal-100/90 dark:bg-teal-400/15 text-[#0D9488] text-[11px] font-semibold transition">Allow Android Usage Access</button>
         </div>
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-left">
-          <button id="btnCheckAppUpdate" type="button" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] text-xs font-semibold flex items-center justify-between transition">
+          <button id="btnCheckAppUpdate" type="button" class="w-full py-2 px-3 rounded-xl bg-teal-50/90 hover:bg-teal-100/90 dark:bg-teal-400/15 dark:hover:bg-teal-400/25 text-[#0D9488] text-xs font-semibold flex items-center justify-between transition">
             <span class="flex items-center gap-1.5">
               <span>🔄</span>
               <span>Update Your App</span>
             </span>
             <span id="updateBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-bold leading-none">NEW</span>
-            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.3.1</span>
+            <span id="updateVerLabel" class="text-[10px] font-normal text-slate-500 dark:text-slate-400">v2.5.1</span>
           </button>
           <p id="updateStatusText" class="hidden text-[10px] text-slate-500 dark:text-slate-400 px-1 leading-snug"></p>
           <a id="btnDownloadApkLink" href="https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk" download="Kache.apk" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -632,8 +664,8 @@
     <!-- Top Info -->
     <div id="callCenterInfo" class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center">
       <div class="relative mb-5">
-        <div id="callPulseRing" class="absolute -inset-3 rounded-full bg-[#0084FF]/30 animate-ping"></div>
-        <div id="callAvatarWrap" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden ring-4 ring-white/20 shadow-2xl bg-gradient-to-br from-[#0084FF] to-indigo-600 flex items-center justify-center text-4xl font-bold"></div>
+        <div id="callPulseRing" class="absolute -inset-3 rounded-full bg-[#0D9488]/30 animate-ping"></div>
+        <div id="callAvatarWrap" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden ring-4 ring-white/20 shadow-2xl bg-gradient-to-br from-[#14B8A6] to-[#334155] flex items-center justify-center text-4xl font-bold"></div>
       </div>
       <h2 id="callPeerName" class="text-2xl sm:text-3xl font-bold tracking-tight drop-shadow"></h2>
       <p id="callStatusText" class="mt-1.5 text-sm sm:text-base text-slate-300 font-medium"></p>
@@ -677,14 +709,14 @@
 
   <!-- IN-APP NOTIFICATION BANNER (works on both Mobile & Desktop) -->
   <button id="notifBanner" type="button" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-24px)] max-w-sm bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 text-left border border-white/10 dark:border-slate-200 fade-in">
-    <span class="w-9 h-9 rounded-full bg-[#0084FF] text-white flex items-center justify-center shrink-0">
+    <span class="w-9 h-9 rounded-full bg-[#0D9488] text-white flex items-center justify-center shrink-0">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
     </span>
     <span class="min-w-0 flex-1">
       <span id="notifBannerTitle" class="block text-xs font-bold truncate"></span>
       <span id="notifBannerBody" class="block text-[11px] opacity-80 truncate"></span>
     </span>
-    <span class="text-[10px] font-semibold text-[#0084FF] shrink-0">Open</span>
+    <span class="text-[10px] font-semibold text-[#0D9488] shrink-0">Open</span>
   </button>
 
   <!-- LONG-PRESS / RIGHT-CLICK CONVERSATION ACTION SHEET (Bubble / Delete Chat) -->
@@ -692,10 +724,10 @@
     <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
       <div class="flex items-center justify-between px-1 pb-1 border-b border-slate-100 dark:border-slate-800">
         <p id="convSheetTitle" class="text-sm font-bold truncate"></p>
-        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#0084FF] dark:bg-blue-500/20 dark:text-blue-400">Options</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50/90 text-[#0D9488] dark:bg-teal-400/20 dark:text-teal-300">Options</span>
       </div>
       <div class="space-y-1">
-        <button id="convSheetBtnBubble" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-950/40 text-sm font-medium text-[#0084FF] text-left transition">
+        <button id="convSheetBtnBubble" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-teal-50/90 dark:hover:bg-blue-950/40 text-sm font-medium text-[#0D9488] text-left transition">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           <span>Open as Bubble</span>
         </button>
@@ -714,7 +746,7 @@
       <div id="sheetReactRow" class="flex items-center justify-between px-2 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800"></div>
       <div class="space-y-1">
         <button id="sheetBtnReply" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-left transition">
-          <svg class="w-4 h-4 text-[#0084FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+          <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
           <span>Reply</span>
         </button>
         <button id="sheetBtnEdit" type="button" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-left transition">
@@ -749,10 +781,10 @@
   <div id="editMsgModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
     <form id="editMsgForm" class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 p-5 space-y-3">
       <h4 class="text-base font-bold">Edit message</h4>
-      <input id="editMsgInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0084FF]" />
+      <input id="editMsgInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
       <div class="flex gap-2">
         <button id="btnCancelEditMsg" type="button" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold">Save</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold">Save</button>
       </div>
     </form>
   </div>
@@ -768,7 +800,7 @@
       const STORAGE_THEME_KEY = 'kache_theme_v3';
       const MEDIA_TTL_MS = 24 * 60 * 60 * 1000;
 
-      const THEMES = ['#0084FF', '#7B2CBF', '#E11D48', '#059669', '#D97706'];
+      const THEMES = ['#0D9488', '#334155', '#2563EB', '#6366F1', '#D97706', '#BE123C'];
       const EMOJIS = [
         '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰',
         '😘','😗','😋','😛','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔',
@@ -1164,7 +1196,7 @@
         onI.classList.toggle('hidden', !bubblesEnabled);
         offI.classList.toggle('hidden', bubblesEnabled);
         if (bubblesEnabled) {
-          btn.className = 'w-6 h-6 rounded-full bg-blue-100 text-[#0084FF] dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center transition';
+          btn.className = 'w-6 h-6 rounded-full bg-teal-100 text-[#0D9488] dark:bg-teal-400/20 dark:text-teal-300 flex items-center justify-center transition';
           btn.title = 'Chat Bubbles ON (Tap to turn off)';
         } else {
           btn.className = 'w-6 h-6 rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 flex items-center justify-center transition';
@@ -1238,7 +1270,7 @@
               title: title || 'Kache',
               body: body || '',
               smallIcon: 'ic_stat_kache',
-              iconColor: '#0084FF',
+              iconColor: '#0D9488',
               channelId: isCall ? 'kache_calls' : 'kache_msgs',
               actionTypeId: isCall ? 'KACHE_CALL_ACTIONS' : 'KACHE_MSG_REPLY',
               extra: {
@@ -1259,7 +1291,7 @@
                 title: title || 'Kache',
                 body: body || '',
                 smallIcon: 'ic_stat_kache',
-                iconColor: '#0084FF',
+                iconColor: '#0D9488',
                 schedule: { at: new Date(Date.now() + 600) }
               }]
             });
@@ -1566,8 +1598,25 @@
       function showAuthSuccess(msg) { authSuccess.textContent = msg; authSuccess.classList.remove('hidden'); authError.classList.add('hidden'); }
 
       function getActiveRoom() { return rooms.find(r => r.id === activeRoomId) || null; }
+      function getNicknameMap() {
+        try { return JSON.parse(localStorage.getItem('kache_nicknames_' + (currentUser?.id || 'anon')) || '{}'); } catch (e) { return {}; }
+      }
+      function getRoomNickname(roomId) {
+        if (!roomId) return '';
+        return getNicknameMap()[roomId] || '';
+      }
+      function setRoomNickname(roomId, nick) {
+        if (!roomId) return;
+        const map = getNicknameMap();
+        const clean = String(nick || '').trim().slice(0, 36);
+        if (clean) map[roomId] = clean;
+        else delete map[roomId];
+        try { localStorage.setItem('kache_nicknames_' + (currentUser?.id || 'anon'), JSON.stringify(map)); } catch (e) {}
+      }
       function displayRoomName(room) {
         if (!room) return 'Kache';
+        const nick = getRoomNickname(room.id);
+        if (nick) return nick;
         if (room.is_group) return room.name;
         const other = (room.members || []).find(m => m.id !== currentUser.id);
         return other ? other.display_name : room.name;
@@ -1693,15 +1742,15 @@
           if (exactPeople.length > 0) {
             phoneMatchesHtml = `
               <div class="px-2 pt-1 pb-2 mb-1 border-b border-slate-100 dark:border-slate-800">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0084FF] px-1 mb-1">Found by Mobile Number</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0D9488] px-1 mb-1">Found by Mobile Number</p>
                 ${exactPeople.map(p => `
-                  <button data-found-dm="${p.id}" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-left transition">
+                  <button data-found-dm="${p.id}" class="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl bg-teal-50/90/70 hover:bg-teal-100/90/80 dark:bg-teal-400/15 dark:hover:bg-teal-400/25 text-left transition">
                     ${renderAvatar(p.display_name, false, 'w-10 h-10', 'text-xs', isUserOnline(p.id), p.avatar_url)}
                     <div class="min-w-0 flex-1">
                       <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.display_name)}</p>
                       <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(p.phone || '')}</p>
                     </div>
-                    <span class="text-[11px] font-semibold text-[#0084FF] shrink-0">Chat</span>
+                    <span class="text-[11px] font-semibold text-[#0D9488] shrink-0">Chat</span>
                   </button>
                 `).join('')}
               </div>`;
@@ -1730,16 +1779,16 @@
               : isUserOnline((r.members || []).find(m => m.id !== currentUser.id)?.id);
 
             return `
-              <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-blue-50 dark:bg-slate-800' : (unread > 0 ? 'bg-blue-50/45 dark:bg-blue-950/30 hover:bg-blue-50 dark:hover:bg-slate-800/80' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60')}">
+              <button data-room-id="${r.id}" class="w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition ${active ? 'bg-teal-50/90 dark:bg-slate-800' : (unread > 0 ? 'bg-teal-50/90/45 dark:bg-blue-950/30 hover:bg-teal-50/90 dark:hover:bg-slate-800/80' : 'hover:bg-slate-100 dark:hover:bg-slate-800/60')}">
                 ${renderAvatar(name, r.is_group, 'w-12 h-12', 'text-sm', isOnline, r.is_group ? null : getAvatarUrlById((r.members || []).find(m => m.id !== currentUser.id)?.id))}
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-sm truncate ${unread > 0 ? 'font-extrabold text-black dark:text-white' : 'font-semibold text-slate-800 dark:text-slate-100'}">${escapeHtml(name)}</span>
-                    <span class="text-[11px] shrink-0 ${unread > 0 ? 'text-[#0084FF] font-bold' : 'text-slate-400'}">${last ? escapeHtml(formatTime(last.created_at)) : ''}</span>
+                    <span class="text-[11px] shrink-0 ${unread > 0 ? 'text-[#0D9488] font-bold' : 'text-slate-400'}">${last ? escapeHtml(formatTime(last.created_at)) : ''}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2 mt-0.5">
                     <p class="text-xs truncate ${unread > 0 ? 'font-bold text-black dark:text-white' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(prev)}</p>
-                    ${unread > 0 ? `<span class="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#0084FF] text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-sm">${unread}</span>` : ''}
+                    ${unread > 0 ? `<span class="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#0D9488] text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-sm">${unread}</span>` : ''}
                   </div>
                 </div>
               </button>
@@ -1791,7 +1840,7 @@
         }
 
         const rName = displayRoomName(room);
-        const accent = room.themeColor || '#0084FF';
+        const accent = room.themeColor || '#0D9488';
         const otherMem = !room.is_group ? (room.members || []).find(m => m.id !== currentUser.id) : null;
         const headerOnline = room.is_group
           ? (room.members || []).some(m => m.id !== currentUser.id && isUserOnline(m.id))
@@ -1813,12 +1862,12 @@
         const _isTyping = isRoomTyping(room.id);
         if (_isTyping) {
           headerStatus.textContent = 'typing...';
-          headerStatus.className = 'text-xs truncate text-emerald-500 dark:text-emerald-400 font-semibold animate-pulse';
+          headerStatus.className = 'text-[11px] sm:text-xs leading-tight text-emerald-500 dark:text-emerald-400 font-semibold animate-pulse';
         } else {
           headerStatus.textContent = room.is_group
             ? `${(room.members || []).length} members • ${(room.members || []).filter(m => m.id !== currentUser.id && isUserOnline(m.id)).length} active now`
             : ((headerOnline ? 'Active now' : formatLastActive(otherProf?.last_seen)) + batBadge + locArea);
-          headerStatus.className = `text-xs truncate ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
+          headerStatus.className = `text-[11px] sm:text-xs leading-tight break-words ${headerOnline ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-slate-500 dark:text-slate-400'}`;
         }
 
         const showCallBtns = !room.is_group && !!otherMem;
@@ -1961,7 +2010,7 @@
         const _hasNewMsg = _sameRoom && (_newMsgCount > _lastRenderedMsgCount);
         const term = inChatSearch.trim().toLowerCase();
         let matchCount = 0;
-        const accent = room.themeColor || '#0084FF';
+        const accent = room.themeColor || '#0D9488';
         const banner = `<div class="flex justify-center my-3"><span class="text-[11px] font-medium text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">${room.is_group ? 'Private Group • Long-press message to react/edit/unsend' : 'Private 1-to-1 • Long-press message to react, edit or unsend'}</span></div>`;
 
         const visibleMsgs = getVisibleMessages(room);
@@ -1998,7 +2047,7 @@
           if (term && (m.text || '').toLowerCase().includes(term)) matchCount++;
           const parsed = parseReplyText(m.text || '');
           const replyQuoteHtml = parsed.reply
-            ? `<div class="mb-1 px-2.5 py-1 rounded-xl text-[11px] max-w-full border-l-2 ${isMe ? 'bg-slate-100 dark:bg-slate-800 border-[#0084FF] text-slate-600 dark:text-slate-300' : 'bg-slate-100/80 dark:bg-slate-800/80 border-slate-400 text-slate-500 dark:text-slate-400'}">
+            ? `<div class="mb-1 px-2.5 py-1 rounded-xl text-[11px] max-w-full border-l-2 ${isMe ? 'bg-slate-100 dark:bg-slate-800 border-[#0D9488] text-slate-600 dark:text-slate-300' : 'bg-slate-100/80 dark:bg-slate-800/80 border-slate-400 text-slate-500 dark:text-slate-400'}">
                 <p class="font-semibold text-[10px] opacity-80 truncate">↩ ${escapeHtml(parsed.reply.sender)}</p>
                 <p class="truncate opacity-85">${escapeHtml(parsed.reply.text)}</p>
               </div>`
@@ -2056,7 +2105,7 @@
               ${QUICK_REACTS.map(e => `<button data-rm="${m.id}" data-re="${e}" class="text-xs hover:scale-125 transition px-0.5" title="React ${e}">${e}</button>`).join('')}
               <button data-rm-more="${m.id}" class="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold flex items-center justify-center text-slate-600 dark:text-slate-200" title="More reactions">+</button>
               <span class="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
-              <button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0084FF]" title="Reply">
+              <button data-rp="${m.id}" class="p-0.5 text-slate-500 hover:text-[#0D9488]" title="Reply">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
               </button>
               ${isMe && !m.media_type ? `<button data-ed="${m.id}" class="p-0.5 text-slate-500 hover:text-amber-500" title="Edit message">
@@ -2180,7 +2229,7 @@
         getVisibleMessages(room).forEach(x => { if (x && x.id) _seenRenderedIds.add(x.id); });
         if (!_sameRoom) {
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        } else if (_hasNewMsg && _wasNearBottom) {
+        } else if (_hasNewMsg && (_wasNearBottom || (getVisibleMessages(room).slice(-1)[0]?.sender_id === currentUser?.id))) {
           const lastChild = messagesContainer.lastElementChild;
           // Instant crisp message append with zero vertical bump
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -2292,7 +2341,18 @@
             <span>Delete Chat</span>
           </button>
 
-          <div class="w-full text-left py-4 mt-4 border-t border-b border-slate-100 dark:border-slate-800">
+          <div class="w-full text-left py-3.5 mt-4 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nickname</h4>
+              ${getRoomNickname(room.id) ? `<button id="btnResetNick" type="button" class="text-[10px] font-semibold text-rose-500 hover:underline">Reset</button>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="inputRoomNick" type="text" maxlength="36" value="${escapeHtml(getRoomNickname(room.id))}" placeholder="Set a nickname..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40" />
+              <button id="btnSaveNick" type="button" class="px-3 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] font-semibold shrink-0 transition">Save</button>
+            </div>
+          </div>
+
+          <div class="w-full text-left py-4 border-t border-b border-slate-100 dark:border-slate-800">
             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Chat Theme</h4>
             <div class="flex items-center gap-2.5">
               ${THEMES.map(c => `<button data-tc="${c}" class="w-7 h-7 rounded-full transition ${room.themeColor === c ? 'ring-2 ring-offset-2 ring-slate-400 scale-110' : ''}" style="background-color:${c};"></button>`).join('')}
@@ -2307,7 +2367,7 @@
             <div class="grid grid-cols-8 gap-1">
               ${QUICK_EMOJIS.map(em => {
                 const active = getQuickEmoji(room.id) === em;
-                return `<button type="button" data-qe="${em}" class="h-8 rounded-lg text-base flex items-center justify-center transition ${active ? 'bg-blue-100 dark:bg-blue-500/25 ring-2 ring-[#0084FF]' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${em}</button>`;
+                return `<button type="button" data-qe="${em}" class="h-8 rounded-lg text-base flex items-center justify-center transition ${active ? 'bg-teal-100 dark:bg-teal-400/25 ring-2 ring-[#0D9488]' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${em}</button>`;
               }).join('')}
             </div>
           </div>
@@ -2315,7 +2375,7 @@
           <div class="w-full text-left py-3.5 border-b border-slate-100 dark:border-slate-800">
             <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Chat Wallpaper</h4>
             <div class="grid grid-cols-3 gap-1.5">
-              <button id="btnWpDoodle" type="button" class="py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-[#0084FF] text-[11px] font-semibold transition">Doodle</button>
+              <button id="btnWpDoodle" type="button" class="py-1.5 rounded-lg bg-teal-50/90 hover:bg-teal-100/90 dark:bg-teal-400/15 text-[#0D9488] text-[11px] font-semibold transition">Doodle</button>
               <button id="btnWpPhoto" type="button" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition">My Photo</button>
               <button id="btnWpPlain" type="button" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-semibold transition">Plain</button>
             </div>
@@ -2358,7 +2418,7 @@
                   <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">📍 Live Location${areaTxt}</h4>
                   <span class="text-[10px] text-slate-400">${escapeHtml(upd)}</span>
                 </div>
-                <a href="${mapUrl}" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-[#0084FF] text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <a href="${mapUrl}" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-xl bg-teal-50/90 hover:bg-teal-100/90 dark:bg-teal-400/15 dark:hover:bg-teal-400/25 text-[#0D9488] text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                   <span>📍 Open on Google Maps</span>
                 </a>
               </div>`;
@@ -2386,7 +2446,7 @@
                         <span class="text-slate-500 dark:text-slate-400 font-semibold shrink-0">${fmtDur(a.minutes)}</span>
                       </div>
                       <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                        <div class="h-full bg-[#0084FF] rounded-full" style="width:${pct}%"></div>
+                        <div class="h-full bg-[#0D9488] rounded-full" style="width:${pct}%"></div>
                       </div>
                     </div>`;
                   }).join('')}
@@ -2404,7 +2464,7 @@
           <div class="w-full text-left py-4 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-center justify-between mb-2">
               <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Members</h4>
-              <span class="text-[11px] font-bold text-[#0084FF]">${(room.members || []).length}</span>
+              <span class="text-[11px] font-bold text-[#0D9488]">${(room.members || []).length}</span>
             </div>
             <ul class="space-y-2">
               ${(room.members || []).map(m => `<li class="flex items-center gap-2.5 text-sm">${renderAvatar(m.display_name, false, 'w-7 h-7', 'text-[11px]', isUserOnline(m.id), getAvatarUrlById(m.id))}<span class="truncate">${escapeHtml(m.display_name)}${m.id === currentUser.id ? ' (You)' : ''}</span></li>`).join('')}
@@ -2431,6 +2491,20 @@
         });
 
         infoContent.querySelectorAll('[data-tc]').forEach(b => b.addEventListener('click', () => { room.themeColor = b.dataset.tc; renderApp(); }));
+        document.getElementById('btnSaveNick')?.addEventListener('click', () => {
+          const inp = document.getElementById('inputRoomNick');
+          const val = (inp?.value || '').trim();
+          setRoomNickname(room.id, val);
+          infoContent.dataset.lastHtml = '';
+          renderApp();
+          showToast(val ? `Nickname set to "${val}"` : 'Nickname cleared');
+        });
+        document.getElementById('btnResetNick')?.addEventListener('click', () => {
+          setRoomNickname(room.id, '');
+          infoContent.dataset.lastHtml = '';
+          renderApp();
+          showToast('Nickname reset');
+        });
         infoContent.querySelectorAll('[data-qe]').forEach(btn => {
           btn.addEventListener('click', () => {
             setQuickEmoji(room.id, btn.dataset.qe);
@@ -2703,7 +2777,7 @@
               }
             }
           }
-          if (anyChange) renderApp();
+          if (anyChange) { saveWorkspaceCache(); renderApp(); }
         } catch (e) {}
       }
 
@@ -2735,8 +2809,35 @@
         } catch (e) {}
       }
 
+      function saveWorkspaceCache() {
+        if (isDemo || !currentUser) return;
+        try {
+          const slimRooms = rooms.slice(0, 40).map(r => ({
+            ...r,
+            messages: (r.messages || []).slice(-35)
+          }));
+          localStorage.setItem('kache_cache_' + currentUser.id, JSON.stringify({
+            profiles: profiles.slice(0, 80),
+            rooms: slimRooms
+          }));
+        } catch (e) {}
+      }
+      function hydrateWorkspaceCache() {
+        if (isDemo || !currentUser || rooms.length > 0) return;
+        try {
+          const raw = localStorage.getItem('kache_cache_' + currentUser.id);
+          if (!raw) return;
+          const c = JSON.parse(raw);
+          if (Array.isArray(c.profiles) && c.profiles.length > 0) profiles = c.profiles;
+          if (Array.isArray(c.rooms) && c.rooms.length > 0) {
+            rooms = c.rooms;
+            renderApp();
+          }
+        } catch (e) {}
+      }
       async function loadLiveWorkspace() {
         if (isDemo || !supa || !currentUser) return;
+        hydrateWorkspaceCache();
         try {
           let profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen, share_battery, battery_level, battery_charging, share_location, location_lat, location_lng, location_area, location_updated_at, share_usage, app_usage, usage_updated_at').order('created_at', { ascending: true });
           if (profRes.error) profRes = await supa.from('profiles').select('id, display_name, email, phone, avatar_url, last_seen').order('created_at', { ascending: true });
@@ -2769,10 +2870,11 @@
             const memberIds = (allRoomMems || []).filter(x => x.room_id === r.id).map(x => x.user_id);
             const members = memberIds.map(uid => profiles.find(p => p.id === uid) || { id: uid, display_name: 'Friend' });
             const messages = (allMsgs || []).filter(m => m.room_id === r.id);
-            return { ...r, members, messages, themeColor: '#0084FF' };
+            return { ...r, members, messages, themeColor: '#0D9488' };
           });
 
           rooms = dedupeRooms(builtRooms);
+          saveWorkspaceCache();
           if (!activeRoomId || !rooms.some(r => r.id === activeRoomId)) {
             activeRoomId = rooms[0]?.id || null;
           }
@@ -2840,7 +2942,7 @@
         }
         if (isDemo) {
           const friend = profiles.find(p => p.id === friendId);
-          const nr = { id: 'dm_' + Date.now(), name: friend.display_name, is_group: false, members: [currentUser, friend], messages: [], themeColor: '#0084FF' };
+          const nr = { id: 'dm_' + Date.now(), name: friend.display_name, is_group: false, members: [currentUser, friend], messages: [], themeColor: '#0D9488' };
           rooms.unshift(nr);
           selectRoom(nr.id, true);
           return;
@@ -2889,8 +2991,9 @@
 
         if (_typingSendTimer) { clearTimeout(_typingSendTimer); _typingSendTimer = null; }
         if (!isDemo && currentUser && room) sendLiveEvent('typing', { room_id: room.id, user_id: currentUser.id, is_typing: false });
+        const _wasInputFocused = (document.activeElement === messageInput);
         messageInput.value = '';
-        if (window.innerWidth < 768 && !chatPane.classList.contains('mobile-hidden')) {
+        if (_wasInputFocused && window.innerWidth < 768 && !chatPane.classList.contains('mobile-hidden')) {
           messageInput.focus();
         }
         replyTarget = null;
@@ -2991,7 +3094,7 @@
           }
         ];
         rooms = [{
-          id: 'r_abir', name: 'Abir', is_group: false, themeColor: '#0084FF', members: profiles,
+          id: 'r_abir', name: 'Abir', is_group: false, themeColor: '#0D9488', members: profiles,
           messages: [{ id: 'dm1', sender_id: 'demo_abir', sender_name: 'Abir', text: 'Tap message to react, reply, or delete!', created_at: new Date().toISOString(), reactions: ['❤️'] }],
         }];
         activeRoomId = 'r_abir';
@@ -3007,13 +3110,13 @@
       const signupForm = document.getElementById('signupForm');
 
       authTabLogin.addEventListener('click', () => {
-        authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition';
+        authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0D9488] dark:text-teal-300 shadow-sm transition';
         authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
         loginForm.classList.remove('hidden'); signupForm.classList.add('hidden');
         authError.classList.add('hidden'); authSuccess.classList.add('hidden');
       });
       authTabSignup.addEventListener('click', () => {
-        authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0084FF] dark:text-blue-400 shadow-sm transition';
+        authTabSignup.className = 'py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-700 text-[#0D9488] dark:text-teal-300 shadow-sm transition';
         authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition';
         signupForm.classList.remove('hidden'); loginForm.classList.add('hidden');
         authError.classList.add('hidden'); authSuccess.classList.add('hidden');
@@ -3290,7 +3393,7 @@
       document.querySelectorAll('.filter-pill').forEach(b => b.addEventListener('click', () => {
         filterMode = b.dataset.filter;
         document.querySelectorAll('.filter-pill').forEach(x => {
-          x.className = `filter-pill px-3 py-1 rounded-full text-xs font-semibold transition ${x.dataset.filter === filterMode ? 'bg-blue-50 text-[#0084FF] dark:bg-blue-500/20 dark:text-blue-400' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`;
+          x.className = `filter-pill px-3 py-1 rounded-full text-xs font-semibold transition ${x.dataset.filter === filterMode ? 'bg-teal-50/90 text-[#0D9488] dark:bg-teal-400/20 dark:text-teal-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`;
         });
         renderApp();
       }));
@@ -3632,7 +3735,7 @@
           });
           dl.innerHTML = matches.length === 0
             ? `<p class="text-xs text-rose-500 text-center py-5">No user found with this mobile number.</p>`
-            : matches.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100 dark:bg-blue-500/15 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.phone || '')}</p></div><span class="text-xs font-bold text-[#0084FF]">Chat</span></button>`).join('');
+            : matches.map(f => `<button type="button" data-dm="${f.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-teal-50/90/70 hover:bg-teal-100/90 dark:bg-teal-400/15 text-left transition">${renderAvatar(f.display_name, false, 'w-9 h-9', 'text-xs', isUserOnline(f.id), f.avatar_url)}<div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">${escapeHtml(f.display_name)}</p><p class="text-xs text-slate-400 truncate">${escapeHtml(f.phone || '')}</p></div><span class="text-xs font-bold text-[#0D9488]">Chat</span></button>`).join('');
         } else {
           dl.innerHTML = connected.length === 0
             ? `<p class="text-xs text-slate-400 text-center py-5">Enter an exact mobile number above to find someone.</p>`
@@ -3650,7 +3753,7 @@
         const gl = document.getElementById('groupMembersSelect');
         gl.innerHTML = connected.length === 0
           ? `<p class="text-xs text-slate-400 py-2">Connect with friends by mobile number first.</p>`
-          : connected.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0084FF]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id), f.avatar_url)}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
+          : connected.map(f => `<label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><input type="checkbox" name="gMem" value="${f.id}" class="w-4 h-4 rounded text-[#0D9488]" />${renderAvatar(f.display_name, false, 'w-8 h-8', 'text-xs', isUserOnline(f.id), f.avatar_url)}<span class="text-sm font-medium">${escapeHtml(f.display_name)}</span></label>`).join('');
         const cbs = [...gl.querySelectorAll('input[name="gMem"]')];
         const upd = () => document.getElementById('groupSelectCount').textContent = `${cbs.filter(c => c.checked).length} selected`;
         cbs.forEach(cb => cb.addEventListener('change', upd));
@@ -3690,25 +3793,25 @@
 
       document.getElementById('btnNewChat').addEventListener('click', () => {
         populateNewChatLists();
-        tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0084FF] text-[#0084FF]';
+        tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0D9488] text-[#0D9488]';
         tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500';
         panelDirect.classList.remove('hidden'); formCreateGroup.classList.add('hidden');
         newChatModal.classList.remove('hidden');
       });
-      document.getElementById('btnQuickCreateGroup').addEventListener('click', () => {
+      document.getElementById('btnQuickCreateGroup')?.addEventListener('click', () => {
         populateNewChatLists();
-        tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0084FF] text-[#0084FF]';
+        tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0D9488] text-[#0D9488]';
         tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500';
         formCreateGroup.classList.remove('hidden'); panelDirect.classList.add('hidden');
         newChatModal.classList.remove('hidden');
       });
       tabDirect.addEventListener('click', () => {
-        tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0084FF] text-[#0084FF]';
+        tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0D9488] text-[#0D9488]';
         tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500';
         panelDirect.classList.remove('hidden'); formCreateGroup.classList.add('hidden');
       });
       tabGroup.addEventListener('click', () => {
-        tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0084FF] text-[#0084FF]';
+        tabGroup.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-[#0D9488] text-[#0D9488]';
         tabDirect.className = 'pb-2.5 px-2 text-sm font-semibold border-b-2 border-transparent text-slate-500';
         formCreateGroup.classList.remove('hidden'); panelDirect.classList.add('hidden');
       });
@@ -3721,7 +3824,7 @@
         if (!name || selected.length === 0) { showToast('Enter name & pick at least 1 friend'); return; }
         if (isDemo) {
           const members = [currentUser, ...selected.map(id => profiles.find(p => p.id === id)).filter(Boolean)];
-          const nr = { id: 'grp_' + Date.now(), name, is_group: true, members, messages: [], themeColor: '#0084FF' };
+          const nr = { id: 'grp_' + Date.now(), name, is_group: true, members, messages: [], themeColor: '#0D9488' };
           rooms.unshift(nr);
           newChatModal.classList.add('hidden'); document.getElementById('inputGroupName').value = '';
           selectRoom(nr.id, true);
@@ -4550,15 +4653,28 @@
             try {
               const ctrl = new AbortController();
               const t = setTimeout(() => ctrl.abort(), 4500);
-              const rg = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${loc.lat}&lon=${loc.lng}&zoom=10&accept-language=en`, { signal: ctrl.signal });
+              const rg = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lng}&localityLanguage=en`, { signal: ctrl.signal });
               clearTimeout(t);
               if (rg.ok) {
                 const j = await rg.json();
-                const addr = j && j.address ? j.address : {};
-                const rawArea = addr.state_district || addr.city || addr.county || addr.town || addr.state || '';
+                const rawArea = j.city || j.locality || (j.principalSubdivision || '').replace(/\s*(District|Division)$/i, '') || '';
                 if (rawArea) upd.location_area = String(rawArea).replace(/\s*(District|Division)$/i, '').trim();
               }
             } catch (e) {}
+            if (!upd.location_area) {
+              try {
+                const ctrl2 = new AbortController();
+                const t2 = setTimeout(() => ctrl2.abort(), 4500);
+                const rg2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${loc.lat}&lon=${loc.lng}&zoom=10&accept-language=en`, { signal: ctrl2.signal });
+                clearTimeout(t2);
+                if (rg2.ok) {
+                  const j2 = await rg2.json();
+                  const addr = j2 && j2.address ? j2.address : {};
+                  const rawArea2 = addr.state_district || addr.city || addr.county || addr.town || addr.suburb || addr.state || '';
+                  if (rawArea2) upd.location_area = String(rawArea2).replace(/\s*(District|Division)$/i, '').trim();
+                }
+              } catch (e) {}
+            }
           }
         } else if (!p.location) {
           upd.location_lat = null;
@@ -4701,7 +4817,7 @@
       document.getElementById('btnOpenSettings')?.addEventListener('click', syncAppTogglesInSettings);
 
       // ===== APP UPDATE CHECKER (GitHub / version.json) =====
-      const KACHE_APP_VERSION = '2.3.1';
+      const KACHE_APP_VERSION = '2.5.1';
       const KACHE_VERSION_URL = 'https://kache-lime.vercel.app/version.json';
       const KACHE_GITHUB_ACTIONS_URL = 'https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk';
       const KACHE_GITHUB_RELEASES_API = 'https://api.github.com/repos/azizulhakim48/Kache/releases/latest';
@@ -4806,21 +4922,74 @@
       document.getElementById('messageInput')?.addEventListener('input', () => {
         const r = getActiveRoom();
         if (!r || !currentUser || isDemo) return;
-        const hasText = messageInput.value.trim().length > 0;
-        if (!hasText) {
-          if (_typingSendTimer) { clearTimeout(_typingSendTimer); _typingSendTimer = null; }
-          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
+        setTimeout(() => {
+          const hasText = messageInput.value.trim().length > 0;
+          if (!hasText) {
+            if (_typingSendTimer) { clearTimeout(_typingSendTimer); _typingSendTimer = null; }
+            sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
+            return;
+          }
+          const now = Date.now();
+          if (now - _lastTypingSentAt > 1800) {
+            _lastTypingSentAt = now;
+            sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: true });
+          }
+          if (_typingSendTimer) clearTimeout(_typingSendTimer);
+          _typingSendTimer = setTimeout(() => {
+            sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
+          }, 2800);
+        }, 0);
+      });
+      document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
+        const nm = document.getElementById('inputChangeName');
+        if (nm && currentUser) nm.value = currentUser.display_name || '';
+        const pw = document.getElementById('inputNewPassword');
+        if (pw) pw.value = '';
+      });
+      document.getElementById('btnSaveName')?.addEventListener('click', async () => {
+        const nmInput = document.getElementById('inputChangeName');
+        const nextName = (nmInput?.value || '').trim();
+        if (nextName.length < 2) { showToast('Name must be at least 2 characters.'); return; }
+        if (!currentUser) return;
+        if (isDemo) {
+          currentUser.display_name = nextName;
+          const me = profiles.find(p => p.id === currentUser.id);
+          if (me) me.display_name = nextName;
+          renderApp();
+          showToast('Name updated (demo)!');
           return;
         }
-        const now = Date.now();
-        if (now - _lastTypingSentAt > 1800) {
-          _lastTypingSentAt = now;
-          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: true });
+        try {
+          const { error } = await supa.from('profiles').update({ display_name: nextName }).eq('id', currentUser.id);
+          if (error) throw error;
+          currentUser.display_name = nextName;
+          const me = profiles.find(p => p.id === currentUser.id);
+          if (me) me.display_name = nextName;
+          try { await supa.auth.updateUser({ data: { display_name: nextName } }); } catch (e) {}
+          renderApp();
+          showToast('Name updated successfully!');
+        } catch (err) {
+          showToast('Name update failed: ' + (err.message || 'error'));
         }
-        if (_typingSendTimer) clearTimeout(_typingSendTimer);
-        _typingSendTimer = setTimeout(() => {
-          sendLiveEvent('typing', { room_id: r.id, user_id: currentUser.id, is_typing: false });
-        }, 2800);
+      });
+      document.getElementById('btnSavePassword')?.addEventListener('click', async () => {
+        const pwInput = document.getElementById('inputNewPassword');
+        const nextPw = pwInput?.value || '';
+        if (nextPw.length < 6) { showToast('Password must be at least 6 characters.'); return; }
+        if (isDemo) { showToast('Password change works in live accounts.'); return; }
+        try {
+          const btn = document.getElementById('btnSavePassword');
+          if (btn) { btn.disabled = true; btn.textContent = '...'; }
+          const { error } = await supa.auth.updateUser({ password: nextPw });
+          if (btn) { btn.disabled = false; btn.textContent = 'Update'; }
+          if (error) throw error;
+          if (pwInput) pwInput.value = '';
+          showToast('Password updated successfully!');
+        } catch (err) {
+          const btn = document.getElementById('btnSavePassword');
+          if (btn) { btn.disabled = false; btn.textContent = 'Update'; }
+          showToast('Password update failed: ' + (err.message || 'error'));
+        }
       });
       document.getElementById('btnCheckAppUpdate')?.addEventListener('click', () => checkForAppUpdate(true));
       document.getElementById('btnOpenSettings')?.addEventListener('click', () => checkForAppUpdate(false));

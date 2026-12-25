@@ -1,5 +1,5 @@
 {
-  "version": "2.3.1",
+  "version": "2.5.1",
   "apk_url": "https://github.com/azizulhakim48/Kache/releases/latest/download/Kache.apk",
-  "notes": "Fixed false \"busy on another call\" rejection on call retry"
+  "notes": "Fix location area name visibility next to battery % in chat header + reliable reverse geocode"
 }
